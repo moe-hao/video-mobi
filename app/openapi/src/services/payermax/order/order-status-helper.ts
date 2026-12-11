@@ -21,11 +21,11 @@ class OrderStatusHelper {
                 if (orderInfo.orderType === SkuType.Coin) {
                     const pixelInfo = await pixelDao.getPixelById(orderInfo.pixelId);
 
-                    if (pixelInfo.platfrom === PixelPlatform.Facebook) {
+                    if (pixelInfo && pixelInfo.platfrom === PixelPlatform.Facebook) {
                         await subscriptionService.sendFacebookEventCoin(pixelInfo, orderInfo);
                     }
 
-                    if (pixelInfo.platfrom === PixelPlatform.TikTok) {
+                    if (pixelInfo && pixelInfo.platfrom === PixelPlatform.TikTok) {
                         await subscriptionService.sendTikTokEventCoin(pixelInfo, orderInfo);
                     }
                 }

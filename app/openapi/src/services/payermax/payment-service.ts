@@ -13,7 +13,7 @@ class PayermaxService {
         const targetStatus = PayermaxResultToStatus[body.data.status];
 
         if (orderInfo && orderInfo.paymentId === paymentId && !OrderFinalState.includes(orderInfo.orderStatus)) {
-            orderStatusHelper.processChangeOrderStatus(orderInfo, targetStatus);
+            await orderStatusHelper.processChangeOrderStatus(orderInfo, targetStatus);
         }
         return { code: PayermaxResponseCode.Success, msg: 'Success' }
     }
