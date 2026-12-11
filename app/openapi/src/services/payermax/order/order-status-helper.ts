@@ -11,10 +11,10 @@ class OrderStatusHelper {
     async processChangeOrderStatus(orderInfo: OrderSelect, targetStatus: OrderStatus) {
         switch (targetStatus) {
             case OrderStatus.Pending:
-                this.processPendingShouldOrderStatus(orderInfo.id, orderInfo.orderStatus, targetStatus);
+                await this.processPendingShouldOrderStatus(orderInfo.id, orderInfo.orderStatus, targetStatus);
                 break;
             case OrderStatus.Paid:
-                this.processPaidShouldOrderStatus(orderInfo.id, orderInfo.orderStatus, targetStatus);
+                await this.processPaidShouldOrderStatus(orderInfo.id, orderInfo.orderStatus, targetStatus);
                 await MemberDeliveryFactory.create(orderInfo).deliver();
                 await orderDao.updateOrderById(orderInfo.id, { orderStatus: OrderStatus.Completed });
 
@@ -36,15 +36,15 @@ class OrderStatusHelper {
         }
     }
 
-    private processPendingShouldOrderStatus(orderId: number, currentStatus: OrderStatus, targetStatus: OrderStatus) {
+    private async processPendingShouldOrderStatus(orderId: number, currentStatus: OrderStatus, targetStatus: OrderStatus) {
         if (currentStatus === OrderStatus.Created) {
-            orderDao.updateOrderById(orderId, { orderStatus: targetStatus });
+            await orderDao.updateOrderById(orderId, { orderStatus: targetStatus });
         }
     }
 
-    private processPaidShouldOrderStatus(orderId: number, currentStatus: OrderStatus, targetStatus: OrderStatus) {
+    private async processPaidShouldOrderStatus(orderId: number, currentStatus: OrderStatus, targetStatus: OrderStatus) {
         if (currentStatus === OrderStatus.Created || currentStatus === OrderStatus.Pending) {
-            orderDao.updateOrderById(orderId, { orderStatus: targetStatus });
+            await orderDao.updateOrderById(orderId, { orderStatus: targetStatus });
         }
     }
 }
