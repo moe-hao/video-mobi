@@ -98,7 +98,7 @@ class AntomProxy {
                 }
             },
             paymentFactor: {
-                isAuthorization: false,
+                isAuthorization: true,
             }
         };
 
