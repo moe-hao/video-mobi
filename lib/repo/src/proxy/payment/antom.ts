@@ -94,7 +94,7 @@ class AntomProxy {
             paymentMethod: {
                 paymentMethodType: paymentType,
                 paymentMethodMetaData: {
-                    is3DSAuthenticated: false,
+                    is3DSAuthenticated: true,
                 }
             },
             paymentFactor: {
