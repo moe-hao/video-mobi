@@ -2,6 +2,8 @@ import { config } from "@lib/internal/base/config";
 import type { CreateCustomerReq, CreateCustomerResp, CreateInvoiceReq, CreateInvoiceResp, CreatePaymentIntentReq, CreatePaymentIntentResp, CreateSubscriptionReq, CreateSubscriptionResp, CreateWebhookReq, CreateWebhookResp } from "./types";
 import { camelCase, snakeCase } from "change-case/keys";
 import { logger } from "@lib/internal/base/logger";
+import { InternalException } from "@lib/common/exceptions/internal-exception";
+import { ResultCode } from "@lib/common/consts/result";
 
 type UseePayRequestConfig = {
     path: string;
@@ -34,8 +36,10 @@ class UseePayProxy {
             headers: headers,
             body: requestBody,
         });
-        console.log(response.status);
 
+        if (response.status != 200) {
+            throw new InternalException(ResultCode.OperationFailed.code, "Payment Failed");
+        }
 
         const result = camelCase(await response.json()) as ResponseType;
         logger.info("useepay response body: %s", JSON.stringify(result));

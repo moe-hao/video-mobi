@@ -4,8 +4,6 @@ import type { SubscriptionChannelOperation } from "./subscription-chennel-operat
 import { useePayProxy } from "@lib/repo/proxy/payment/useepay/proxy";
 import { subscriptionDao } from "@lib/repo/dao/subscription.dao";
 import { SubscriptionStatus } from "@lib/common/consts/subscription";
-// import { InternalException } from "@lib/common/exceptions/internal-exception";
-// import { ResultCode } from "@lib/common/consts/result";
 
 export class SubscriptionChannelOperationUseePay implements SubscriptionChannelOperation {
     constructor(
@@ -15,10 +13,6 @@ export class SubscriptionChannelOperationUseePay implements SubscriptionChannelO
 
     async cancel(): Promise<void> {
         await useePayProxy.cancelSubscription(this.productInfo.host, this.subscriptionInfo.subscriptionNo);
-        // if (result.code != "incomplete") {
-        //     throw new InternalException(ResultCode.OperationFailed.code, "Cancel useepay subscription failed");
-        // }
-
         await subscriptionDao.updateSubscriptionById(this.subscriptionInfo.id, {
             subscriptionStatus: SubscriptionStatus.Cancel
         });
