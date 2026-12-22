@@ -30,12 +30,14 @@ function formatISO8601(date: Date): string {
 }
 
 class AntomProxy {
+    private readonly antomDefaultConfigCutoff = 1797868800;
+
     constructor(
         private readonly baseURL: string = 'https://open-sea.alipay.com/ams',
     ) { }
 
-    private async signature(host: string, path: string, time: string, body: string): Promise<string> {
-        const antomConfig = await getAntomConfig(host);
+    private async signature(host: string, path: string, time: string, body: string, useDefaultConfig: boolean = false): Promise<string> {
+        const antomConfig = await getAntomConfig(host, useDefaultConfig);
         const privateKey = createPrivateKey({
             key: Buffer.from(antomConfig.merchantPrivateKey, 'base64'),
             format: 'der',
@@ -48,16 +50,16 @@ class AntomProxy {
         return encodeURIComponent(sign);
     }
 
-    private async request<ResponseType>(host: string, path: string, body: string): Promise<ResponseType> {
+    private async request<ResponseType>(host: string, path: string, body: string, useDefaultConfig: boolean = false): Promise<ResponseType> {
         if (config.AppEnv !== 'prod') {
             path = `/sandbox${path}`
         }
 
         logger.info(`request antom ${path}: ${body}`);
         const requestTime = Date.now().toString();
-        const signature = await this.signature(host, path, requestTime, body);
+        const signature = await this.signature(host, path, requestTime, body, useDefaultConfig);
 
-        const antomConfig = await getAntomConfig(host);
+        const antomConfig = await getAntomConfig(host, useDefaultConfig);
         const resp = await http.post<ResponseType>(`${this.baseURL}${path}`, body, {
             headers: {
                 'signature': `algorithm=RSA256, keyVersion=1, signature=${signature}`,
@@ -134,13 +136,14 @@ class AntomProxy {
         }
     }
 
-    async cancelSubscription(host: string, subscriptionNo: string): Promise<void> {
+    async cancelSubscription(host: string, subscriptionNo: string, subscriptionCreateTime: number): Promise<void> {
         const cancelData = {
             subscriptionId: subscriptionNo,
             cancellationType: 'CANCEL',
         }
 
-        const result = await this.request<CancelSubscriptionResp>(host, '/api/v1/subscriptions/cancel', JSON.stringify(cancelData));
+        const useDefaultConfig = subscriptionCreateTime < this.antomDefaultConfigCutoff;
+        const result = await this.request<CancelSubscriptionResp>(host, '/api/v1/subscriptions/cancel', JSON.stringify(cancelData), useDefaultConfig);
         if (result.result.resultStatus !== 'S') {
             throw new InternalException(ResultCode.OperationFailed.code, result.result.resultMessage);
         }

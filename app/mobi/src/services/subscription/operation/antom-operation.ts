@@ -8,7 +8,7 @@ import { SubscriptionStatus } from "@lib/common/consts/subscription";
 export class AntomOperation implements Operation {
     async cancel(subscriptionInfo: SubscriptionSelect): Promise<void> {
         const [productInfo] = await productDao.getProductListInIds([subscriptionInfo.productId]);
-        await antomProxy.cancelSubscription(productInfo.host, subscriptionInfo.subscriptionNo);
+        await antomProxy.cancelSubscription(productInfo.host, subscriptionInfo.subscriptionNo, subscriptionInfo.createTime);
         await subscriptionDao.updateSubscriptionById(subscriptionInfo.id, {
             subscriptionStatus: SubscriptionStatus.Cancel,
         });

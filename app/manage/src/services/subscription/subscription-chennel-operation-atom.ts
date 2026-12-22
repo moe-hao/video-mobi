@@ -12,7 +12,7 @@ export class SubscriptionChannelOperationAtom implements SubscriptionChannelOper
     ) { }
 
     async cancel(): Promise<void> {
-        await antomProxy.cancelSubscription(this.productInfo.host, this.subscriptionInfo.subscriptionNo);
+        await antomProxy.cancelSubscription(this.productInfo.host, this.subscriptionInfo.subscriptionNo, this.subscriptionInfo.createTime);
         await subscriptionDao.updateSubscriptionById(this.subscriptionInfo.id, {
             subscriptionStatus: SubscriptionStatus.Cancel
         });

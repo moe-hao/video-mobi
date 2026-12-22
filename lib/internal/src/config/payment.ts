@@ -42,7 +42,11 @@ export async function getPayermaxConfig(host: string): Promise<PayermaxConfig> {
     return paymentConfig[resolveConfigKey(paymentConfig, host)].payermax;
 }
 
-export async function getAntomConfig(host: string): Promise<AntomConfig> {
+export async function getAntomConfig(host: string, useDefault: boolean = false): Promise<AntomConfig> {
     const paymentConfig = await loadPaymentConfig();
+    if (useDefault) {
+        logger.info("use default antom config");
+        return paymentConfig["default"].antom;
+    }
     return paymentConfig[resolveConfigKey(paymentConfig, host)].antom;
 }
