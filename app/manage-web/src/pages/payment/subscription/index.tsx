@@ -12,10 +12,12 @@ import { SubscriptionStatus } from "@lib/common/consts/subscription";
 import { PaymentChannel } from "@lib/common/consts/payment";
 import DateRange, { type DateRangeValue } from "@app/manage-web/components/date-range";
 import { useEnterSearch } from "@app/manage-web/utils/enter-search";
+import { useToast } from "@app/manage-web/contexts/toast-context";
 
 export default function SubscriptionList() {
   const { subscriptionListState, fetchSubscriptionTable } = useSubscriptionListState();
   const { cancelSubscription } = useSubscriptionCancel();
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialParams: SubscriptionListReq = {
@@ -72,6 +74,16 @@ export default function SubscriptionList() {
   }
 
   useEnterSearch(() => handleSearchSubscription(subscriptionListReq));
+
+  const handleCancelSubscription = async (id: number) => {
+    try {
+      await cancelSubscription(id);
+      toast.add({ title: "退订成功", variant: "success" });
+    } catch (e) {
+      toast.add({ title: "退订失败", description: e instanceof Error ? e.message : "未知错误", variant: "danger" });
+      throw e;
+    }
+  };
 
   return (
     <div>
@@ -138,7 +150,7 @@ export default function SubscriptionList() {
                       {(item.subscriptionChannel === PaymentChannel.Antom || item.subscriptionChannel === PaymentChannel.UseePay) && item.subscriptionStatus === SubscriptionStatus.Active && (
                         <UnsubscribeButton
                           id={item.id}
-                          onConfirm={(id) => cancelSubscription(id)}
+                          onConfirm={handleCancelSubscription}
                           onSuccess={() => handleSearchSubscription(subscriptionListReq)}
                         />
                       )}

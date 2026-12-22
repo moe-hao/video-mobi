@@ -9,8 +9,12 @@ interface UnsubscribeButtonProps {
 export default function UnsubscribeButton({ id, onConfirm, onSuccess }: UnsubscribeButtonProps) {
   const handleAction = async (key: Key) => {
     if (key === "confirm") {
-      await onConfirm(id);
-      onSuccess?.();
+      try {
+        await onConfirm(id);
+        onSuccess?.();
+      } catch {
+        // 失败提示由 onConfirm 处理，失败时不刷新列表
+      }
     }
   };
 
