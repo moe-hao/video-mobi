@@ -16,7 +16,7 @@ export default function DeleteButton({ id, onConfirm, onSuccess }: DeleteButtonP
 
   return (
     <Dropdown>
-      <Link className="no-underline hover:underline text-red-500 mr-2">删除</Link>
+      <Link className="no-underline hover:underline text-danger mr-2">删除</Link>
       <Dropdown.Popover>
         <Dropdown.Menu onAction={(key) => handleAction(key)}>
           <Dropdown.Item variant="danger" id="confirm">
