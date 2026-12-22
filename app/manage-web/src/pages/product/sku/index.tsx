@@ -11,6 +11,7 @@ import RegionSelect from "@app/manage-web/components/region-select";
 import EditModalButton from "./edit-modal-button";
 import TablePagination from "@app/manage-web/components/pagination/pagination";
 import { Region, RegionName } from "@lib/common/consts/region";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function SkuList() {
   const { skuManageListResp, fetchSkuList } = useSkuList();
@@ -53,12 +54,14 @@ export default function SkuList() {
     }
   }
 
+  useEnterSearch(() => handleSearch(skuManageListReq));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">商品管理</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <Input
             aria-label="搜索"

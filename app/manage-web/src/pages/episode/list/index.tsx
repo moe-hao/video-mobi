@@ -13,6 +13,7 @@ import { useChangePublishState, useDeleteEpisodeState, useEpisodeState } from "@
 import TablePagination from "@app/manage-web/components/pagination/pagination";
 import CollectionTypeSelect from "@app/manage-web/components/collection-type-select/collection-type-select";
 import PublishStatusSelect from "@app/manage-web/components/collection-type-select/publish-status-select";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function EpisodeList() {
   const navigate = useNavigate();
@@ -66,12 +67,14 @@ export default function EpisodeList() {
     await fetchEpisodeList(collectionTableListReq);
   };
 
+  useEnterSearch(() => handleSearch({ ...collectionTableListReq, page: 1 }));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-bold">剧集列表</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <Input
             aria-label="搜索"

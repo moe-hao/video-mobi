@@ -11,6 +11,7 @@ import SubscriptionChannelSelect from "@app/manage-web/components/subscription-s
 import { SubscriptionStatus } from "@lib/common/consts/subscription";
 import { PaymentChannel } from "@lib/common/consts/payment";
 import DateRange, { type DateRangeValue } from "@app/manage-web/components/date-range";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function SubscriptionList() {
   const { subscriptionListState, fetchSubscriptionTable } = useSubscriptionListState();
@@ -70,13 +71,14 @@ export default function SubscriptionList() {
     }
   }
 
+  useEnterSearch(() => handleSearchSubscription(subscriptionListReq));
 
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">订阅管理</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <Input
             aria-label="搜索"

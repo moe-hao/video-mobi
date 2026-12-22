@@ -7,6 +7,7 @@ import DateRange, { type DateRangeValue } from "@app/manage-web/components/date-
 import RegionSelect from "@app/manage-web/components/region-select";
 import { Region, RegionName } from "@lib/common/consts/region";
 import { PixelPlatform } from "@lib/common/consts/pixel";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 function formatDateFromTimestamp(ts: number): string {
   const d = new Date(ts * 1000);
@@ -32,9 +33,11 @@ function DailyGroupPanel({ platform }: { platform: number }) {
     }
   };
 
+  useEnterSearch(() => handleSearch(req));
+
   return (
     <div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <DateRange
           className="w-72"
           defaultValue={dateRange}

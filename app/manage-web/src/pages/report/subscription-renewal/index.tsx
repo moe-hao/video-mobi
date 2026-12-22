@@ -12,6 +12,7 @@ import SubscriptionChannelSelect from "@app/manage-web/components/subscription-s
 import PaymentTypeSelect from "@app/manage-web/components/payment-type-select";
 import SubscriptionPeriodSelect from "@app/manage-web/components/subscription-period-select";
 import { SkuPeriodType as SkuPeriodTypeEnum } from "@lib/common/consts/sku";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 const today = new Date();
 const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -57,12 +58,14 @@ export default function SubscriptionRenewal() {
     }
   };
 
+  useEnterSearch(() => handleSearch({ ...req, page: 1 }));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">续订统计</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <SingleDatePicker className="w-72" value={selectedDate} onChange={handleDateChange} clearable={false} />
           <SubscriptionPeriodSelect

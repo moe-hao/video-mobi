@@ -7,6 +7,7 @@ import TablePagination from "@app/manage-web/components/pagination/pagination";
 import CreateModalButton from "./create-modal-button";
 import type { RetrieveOptionListReq } from "@lib/common/dto/retrieve-option.schema";
 import { useSearchParams } from "react-router";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function RetrieveOptionList() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,12 +39,14 @@ export default function RetrieveOptionList() {
     changeSearchParams(req);
   }, []);
 
+  useEnterSearch(() => handleSearch(req));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">挽留配置</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <Input
             aria-label="搜索"

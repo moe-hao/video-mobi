@@ -11,6 +11,7 @@ import type { CollectionFeatureListReq } from "@lib/common/dto/collection-featur
 import { CollectionFeatureSortStatus } from "@lib/common/consts/collection-feature";
 import type { Language } from "@lib/common/consts/region";
 import { useSearchParams } from "react-router";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function EpisodeFeature() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -55,6 +56,8 @@ export default function EpisodeFeature() {
     }
   }
 
+  useEnterSearch(() => handleSearch(collectionFeatureListReq));
+
   const handleWeightSort = async (isSelected: boolean) => {
     if (isSelected) {
       collectionFeatureListReq.weightSort = CollectionFeatureSortStatus.Desc
@@ -75,7 +78,7 @@ export default function EpisodeFeature() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-bold">首页推荐</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <Input
             aria-label="搜索"

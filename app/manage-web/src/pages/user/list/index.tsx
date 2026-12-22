@@ -2,6 +2,7 @@ import TablePagination from "@app/manage-web/components/pagination/pagination";
 import { useUserListState } from "@app/manage-web/hooks/user";
 import { Button, Input, Table } from "@heroui/react";
 import { useEffect, useState } from "react";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function UserList() {
   const { userListState, fetchUserList } = useUserListState();
@@ -11,12 +12,14 @@ export default function UserList() {
     fetchUserList(1, 20, search);
   }, [fetchUserList]);
 
+  useEnterSearch(() => fetchUserList(1, 20, search));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">用户列表</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           {/* <Label>Email: </Label> */}
           <Input value={search} onChange={(e) => setSearch(e.target.value)} variant="secondary" placeholder="搜索ID/用户名/邮箱" className="w-72" />

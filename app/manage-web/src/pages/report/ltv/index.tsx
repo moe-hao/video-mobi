@@ -8,6 +8,7 @@ import DateRange, { type DateRangeValue } from "@app/manage-web/components/date-
 import ProductMultipleSelect from "@app/manage-web/components/product-select/product-multiple-select";
 import SubscriptionChannelSelect from "@app/manage-web/components/subscription-select/subscription-channel-select";
 import PaymentTypeSelect from "@app/manage-web/components/payment-type-select";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 const formatDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -69,12 +70,14 @@ export default function LtvReport() {
     }
   };
 
+  useEnterSearch(() => handleSearch({ ...req, page: 1 }));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">LTV 报表</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <DateRange
             className="w-72"

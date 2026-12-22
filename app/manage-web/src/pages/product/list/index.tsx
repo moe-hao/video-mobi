@@ -9,6 +9,7 @@ import type { ProductListReq } from "@lib/common/dto/product.schema";
 import type { Region } from "@lib/common/consts/region";
 import CreateModalButton from "./create-modal-button";
 import { useSearchParams } from "react-router";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function ProductList() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -41,12 +42,14 @@ export default function ProductList() {
     changeSearchParams(productTableReq);
   }, []);
 
+  useEnterSearch(() => handleSearch(productTableReq));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">产品管理</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <Input
             aria-label="搜索"

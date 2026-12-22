@@ -8,6 +8,7 @@ import CreateModalButton from "./create-modal-button";
 import EditModalButton from "./edit-modal-button";
 import DeleteButton from "@app/manage-web/components/delete-button";
 import { useToast } from "@app/manage-web/contexts/toast-context";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function PaymentOption() {
   const toast = useToast();
@@ -54,12 +55,14 @@ export default function PaymentOption() {
     handleSearch(req);
   }, []);
 
+  useEnterSearch(() => handleSearch({ ...req, page: 1 }));
+
   return (
     <div>
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">支付选项</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <Input
             className="w-72"

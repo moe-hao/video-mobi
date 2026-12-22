@@ -10,6 +10,7 @@ import RegionSelect from "@app/manage-web/components/region-select";
 import PlatformSelect, { PlatformName } from "@app/manage-web/components/platform-select";
 import { Region } from "@lib/common/consts/region";
 import { ArrowDown, ArrowUp, Gear } from "@gravity-ui/icons";
+import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 const ALL_COLUMNS = [
   { key: 'date', label: '日期' },
@@ -114,6 +115,8 @@ export default function AdReportDailyList() {
     }
   }
 
+  useEnterSearch(() => handleSearch(adReportDailyReq));
+
   const isVisible = (key: string) => visibleColumns.has(key);
 
   const handleSort = (field: 'spend' | 'purchasesConversionValue') => {
@@ -136,7 +139,7 @@ export default function AdReportDailyList() {
         <div>转化次数: <span className="font-semibold">{Number(adReportDailyListState?.sumPurchaseConversionCount ?? 0)}</span></div>
         <div>平均购物转化成本: <span className="font-semibold">${adReportDailyListState?.sumPurchaseConversionCount ? (Number(adReportDailyListState?.sumSpend ?? 0) / adReportDailyListState.sumPurchaseConversionCount).toFixed(2) : '0.00'}</span></div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4" data-enter-search>
         <div className="flex items-center gap-2">
           <Input
             aria-label="广告账户ID"
