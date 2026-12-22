@@ -46,7 +46,7 @@ export default function Menu({ accordion = false }: { accordion?: boolean }) {
             <Button
               slot="trigger"
               variant="ghost"
-              className={`w-full justify-start text-md text-gray-650 font-normal`}
+              className={`w-full justify-start text-md text-gray-650 font-normal hover:bg-gray-200`}
             >
               <span className="flex-1 flex items-center gap-2">
                 <span className="mr-2">{item.icon}</span>
@@ -74,7 +74,7 @@ export default function Menu({ accordion = false }: { accordion?: boolean }) {
         <Button
           variant={isActive ? 'tertiary' : 'ghost'}
           size="md"
-          className={`w-full justify-start text-md ${isActive ? '' : 'text-gray-650 font-normal'}`}
+          className={`w-full justify-start text-md hover:bg-gray-200 ${isActive ? 'bg-gray-200' : 'text-gray-650 font-normal'}`}
           onClick={() => navigate(path)}
         >
           {item.icon ? <span className="mr-2">{item.icon}</span> : <span className="mr-3"></span>}

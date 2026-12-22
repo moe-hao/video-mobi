@@ -93,3 +93,7 @@
   --warning-foreground: oklch(21.03% 0.0059 45.88);
   --accent-soft-foreground: oklch(0.9848 0 0);
 }
+
+body {
+  background-color: oklch(97.02% 0 253.83);
+}

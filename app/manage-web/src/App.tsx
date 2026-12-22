@@ -1,8 +1,10 @@
-import { Avatar, Button, Link } from "@heroui/react";
-import { ArrowRightFromSquare, Gear } from '@gravity-ui/icons';
-import { useLocation, useNavigate } from "react-router";
+import { Avatar, Button, Dropdown, Label, type Key } from "@heroui/react";
+import { Gear } from '@gravity-ui/icons';
+import { useLocation } from "react-router";
+import { useState } from "react";
 import Menu from "./components/menu";
 import ViewRouter from "./routers";
+import ChangePasswordModal from "./components/change-password-modal";
 import { useAuthCheck, useAuthLogout } from "./hooks/user";
 import { ToastProvider } from "./contexts/toast-context";
 
@@ -11,7 +13,7 @@ export default function App() {
   const isLoginPage = location.pathname === '/user/login';
   const { user } = useAuthCheck();
   const { handleLogout } = useAuthLogout();
-  const navigate = useNavigate();
+  const [isOpenChangePassword, setIsOpenChangePassword] = useState(false);
 
   if (isLoginPage) {
     return <ToastProvider><ViewRouter /></ToastProvider>;
@@ -20,6 +22,14 @@ export default function App() {
   const handleLogoutButton = async () => {
     await handleLogout();
   }
+
+  const handleSettingsAction = async (key: Key) => {
+    if (key === 'change-password') {
+      setIsOpenChangePassword(true);
+    } else if (key === 'logout') {
+      await handleLogoutButton();
+    }
+  };
 
   return (
     <ToastProvider>
@@ -41,21 +51,29 @@ export default function App() {
                 {/* <div className="text-gray-500 text-xs">{user?.email}</div> */}
               </div>
               <div className="text-sm text-gray-500 ml-auto">
-                <Link onClick={() => navigate('/setting/info')}><Gear /></Link>
+                <Dropdown>
+                  <Button isIconOnly variant="ghost" size="sm" aria-label="设置">
+                    <Gear />
+                  </Button>
+                  <Dropdown.Popover>
+                    <Dropdown.Menu onAction={handleSettingsAction}>
+                      <Dropdown.Item id="change-password">
+                        <Label>修改密码</Label>
+                      </Dropdown.Item>
+                      <Dropdown.Item id="logout" variant="danger">
+                        <Label>退出登录</Label>
+                      </Dropdown.Item>
+                    </Dropdown.Menu>
+                  </Dropdown.Popover>
+                </Dropdown>
               </div>
             </div>
-            <div className="border-t border-gray-200 my-2"></div>
-            <div className="my-1">
-              <Button variant="ghost" size="md" className="w-full justify-start text-md text-gray-500 font-normal" onClick={handleLogoutButton}>
-                <ArrowRightFromSquare className="mr-2" />
-                Logout
-              </Button>
-            </div>
           </aside>
-        <main className="flex-1 h-screen p-6 overflow-auto">
+        <main className="flex-1 h-screen p-6 overflow-auto bg-white">
           <ViewRouter />
         </main>
       </div>
+      <ChangePasswordModal isOpen={isOpenChangePassword} onOpenChange={setIsOpenChangePassword} />
     </ToastProvider>
   );
 }
