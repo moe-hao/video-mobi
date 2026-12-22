@@ -15,9 +15,9 @@ export class SubscriptionChannelOperationUseePay implements SubscriptionChannelO
 
     async cancel(): Promise<void> {
         const result = await useePayProxy.cancelSubscription(this.productInfo.host, this.subscriptionInfo.subscriptionNo);
-        if (result.status != "incomplete") {
-            throw new InternalException(ResultCode.OperationFailed.code, "Cancel useepay subscription failed");
-        }
+        // if (result.code != "incomplete") {
+        //     throw new InternalException(ResultCode.OperationFailed.code, "Cancel useepay subscription failed");
+        // }
 
         await subscriptionDao.updateSubscriptionById(this.subscriptionInfo.id, {
             subscriptionStatus: SubscriptionStatus.Cancel

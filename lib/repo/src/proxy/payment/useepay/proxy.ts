@@ -34,6 +34,7 @@ class UseePayProxy {
             headers: headers,
             body: requestBody,
         });
+        console.log(response.status);
 
 
         const result = camelCase(await response.json()) as ResponseType;
@@ -87,8 +88,8 @@ class UseePayProxy {
         });
     }
 
-    async cancelSubscription(appId: string, subscriptionId: string): Promise<{ status: string }> {
-        return await this.request<{ status: string }>({
+    async cancelSubscription(appId: string, subscriptionId: string): Promise<void> {
+        await this.request({
             path: `/api/v1/subscriptions/${subscriptionId}/cancel`,
             method: "POST",
             appId: appId,
