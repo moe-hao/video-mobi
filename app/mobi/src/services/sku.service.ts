@@ -9,9 +9,21 @@ import type { RelationType } from "@lib/common/consts/relation";
 import type { UserAuthInfo } from "@lib/repo/redis/user";
 import { memberDao } from "@lib/repo/dao/member.dao";
 import { currentTime } from "@lib/common/utils/time";
+import { userDao } from "@lib/repo/dao/user.dao";
+import { UserStatus } from "@lib/common/consts/user";
 
+async function isUserBlacklisted(userId: number): Promise<boolean> {
+    const userInfo = await userDao.getUserInfoById(userId);
+    return userInfo?.userStatus === UserStatus.Blacklisted;
+}
 
-export async function getProductSkuList(host: string, region: string): Promise<SkuListResp> {
+export async function getProductSkuList(host: string, region: string, user: UserAuthInfo): Promise<SkuListResp> {
+    if (await isUserBlacklisted(user.id)) {
+        return {
+            skuList: [],
+        };
+    }
+
     const productInfo = await productDao.getProductByHost(host);
     if (!productInfo) {
         throw new InternalException(ResultCode.ResourceNotFound);
@@ -53,6 +65,12 @@ export async function getProductSkuList(host: string, region: string): Promise<S
 }
 
 export async function getProductSkuRetrieveInfo(host: string, region: string, user: UserAuthInfo): Promise<SkuRetrieveInfo> {
+    if (await isUserBlacklisted(user.id)) {
+        return {
+            exist: false,
+        } as SkuRetrieveInfo;
+    }
+
     const memberInfo = await memberDao.getMemberByUserId(user.id);
     if (memberInfo) {
         // 如果会员没有过期，直接返回false

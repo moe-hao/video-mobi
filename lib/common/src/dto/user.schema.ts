@@ -1,11 +1,12 @@
 import { UnlockCommType } from "../consts/unlock-coin";
-import { UserType } from "../consts/user";
+import { UserStatus, UserType } from "../consts/user";
 import z from "zod";
 
 export const UserListReqSchema = z.object({
     page: z.coerce.number().int().min(1).default(1),
     size: z.coerce.number().int().min(1).default(10),
     search: z.string().default(''),
+    userStatus: z.coerce.number().pipe(z.enum(UserStatus)).optional(),
 });
 
 export type UserListReq = z.infer<typeof UserListReqSchema>;
@@ -22,6 +23,20 @@ export const ManageUserDetailReqSchema = z.object({
 });
 
 export type ManageUserDetailReq = z.infer<typeof ManageUserDetailReqSchema>;
+
+export const ManageUserStatusReqSchema = z.object({
+    userId: z.coerce.number().int().min(1),
+    userStatus: z.enum(UserStatus, { error: "Param Invalid: userStatus" }),
+});
+
+export type ManageUserStatusReq = z.infer<typeof ManageUserStatusReqSchema>;
+
+export const ManageUserStatusRespSchema = z.object({
+    id: z.number().int(),
+    userStatus: z.enum(UserStatus),
+});
+
+export type ManageUserStatusResp = z.infer<typeof ManageUserStatusRespSchema>;
 
 export const ManageUserHistoryReqSchema = z.object({
     userId: z.coerce.number().int().min(1),
@@ -58,6 +73,7 @@ export const UserListRespItemSchema = z.object({
     expireTime: z.string(),
     coinNum: z.number().int(),
     productHost: z.string(),
+    userStatus: z.enum(UserStatus),
     createTime: z.string(),
     updateTime: z.string(),
 });

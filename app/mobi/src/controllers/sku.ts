@@ -8,7 +8,8 @@ const sku = new Hono();
 sku.get('/sku_list', async (c) => {
     const host = c.req.header("host") || '';
     const region = c.req.header("CF-IPCountry") || '';
-    const skuList = await getProductSkuList(host, region);
+    const user = await c.get('user' as never) as UserAuthInfo;
+    const skuList = await getProductSkuList(host, region, user);
     return c.json(success(skuList));
 });
 

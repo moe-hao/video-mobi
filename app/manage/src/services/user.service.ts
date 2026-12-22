@@ -1,5 +1,9 @@
-import type { ManageUserCoinHistoryResp, ManageUserDetailResp, ManageUserDetailReq, ManageUserHistoryReq, ManageUserWatchHistoryResp, UserListReq, UserListResp } from "@lib/common/dto/user.schema";
-import { formatUnixTime } from "@lib/common/utils/time";
+import type { ManageUserCoinHistoryResp, ManageUserDetailResp, ManageUserDetailReq, ManageUserHistoryReq, ManageUserStatusReq, ManageUserStatusResp, ManageUserWatchHistoryResp, UserListReq, UserListResp } from "@lib/common/dto/user.schema";
+import { formatUnixTime, currentTime } from "@lib/common/utils/time";
+import { DeleteStatus } from "@lib/common/consts/common-status";
+import { ResultCode } from "@lib/common/consts/result";
+import { InternalException } from "@lib/common/exceptions/internal-exception";
+import type { UserStatus } from "@lib/common/consts/user";
 import { memberDao } from "@lib/repo/dao/member.dao";
 import { productDao } from "@lib/repo/dao/product.dao";
 import { userDao } from "@lib/repo/dao/user.dao";
@@ -13,8 +17,8 @@ import type { UnlockCommType } from "@lib/common/consts/unlock-coin";
 class UserService {
     async getUserList(req: UserListReq): Promise<UserListResp> {
         const [userInfoList, userInfoListTotal] = await Promise.all([
-            userDao.getUserListSearch(req.page, req.size, req.search),
-            userDao.getUserTotalSearch(req.search),
+            userDao.getUserListSearch(req.page, req.size, req.search, req.userStatus),
+            userDao.getUserTotalSearch(req.search, req.userStatus),
         ]);
 
         const userIds = userInfoList.map((item) => item.id);
@@ -45,6 +49,7 @@ class UserService {
                 expireTime: (() => { const t = userIdToMemberMap.get(item.id)?.expireTime ?? 0; return t === 0 ? '-' : formatUnixTime(t); })(),
                 coinNum: userIdToMemberMap.get(item.id)?.coinNum ?? 0,
                 productHost: productIdToProductInfoMap.get(item.productId)?.host || '',
+                userStatus: item.userStatus as UserStatus,
                 createTime: formatUnixTime(item.createTime),
                 updateTime: formatUnixTime(item.updateTime),
             }))
@@ -115,6 +120,23 @@ class UserService {
                 epNum: item.epNum,
                 createTime: formatUnixTime(item.createTime),
             })),
+        };
+    }
+
+    async updateUserStatus(req: ManageUserStatusReq): Promise<ManageUserStatusResp> {
+        const userInfo = await userDao.getUserInfoById(req.userId);
+        if (!userInfo || userInfo.isDeleted === DeleteStatus.Deleted) {
+            throw new InternalException(ResultCode.ResourceNotFound.code, 'User Not Found!');
+        }
+
+        await userDao.updateUserInfoById(req.userId, {
+            userStatus: req.userStatus,
+            updateTime: currentTime(),
+        });
+
+        return {
+            id: req.userId,
+            userStatus: req.userStatus,
         };
     }
 }

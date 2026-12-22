@@ -12,7 +12,7 @@ class UserDao {
         return user;
     }
 
-    async getUserListSearch(page: number, size: number, search: string): Promise<UserSelect[]> {
+    async getUserListSearch(page: number, size: number, search: string, userStatus?: number): Promise<UserSelect[]> {
         const conditions = [];
         if (search) {
             const searchConditions = [
@@ -25,12 +25,15 @@ class UserDao {
             }
             conditions.push(or(...searchConditions))
         }
+        if (userStatus !== undefined) {
+            conditions.push(eq(userTable.userStatus, userStatus));
+        }
         conditions.push(eq(userTable.isDeleted, DeleteStatus.NotDeleted));
         const list = await this.conn.select().from(userTable).where(and(...conditions)).orderBy(desc(userTable.id)).offset((page - 1) * size).limit(size);
         return list;
     }
 
-    async getUserTotalSearch(search: string): Promise<number> {
+    async getUserTotalSearch(search: string, userStatus?: number): Promise<number> {
         const conditions = [];
         if (search) {
             const searchConditions = [
@@ -42,6 +45,9 @@ class UserDao {
                 searchConditions.unshift(eq(userTable.id, Number(search)));
             }
             conditions.push(or(...searchConditions))
+        }
+        if (userStatus !== undefined) {
+            conditions.push(eq(userTable.userStatus, userStatus));
         }
         conditions.push(eq(userTable.isDeleted, DeleteStatus.NotDeleted));
 

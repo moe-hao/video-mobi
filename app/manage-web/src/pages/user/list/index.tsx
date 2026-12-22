@@ -1,11 +1,15 @@
 import TablePagination from "@app/manage-web/components/pagination/pagination";
-import { useUserListState } from "@app/manage-web/hooks/user";
-import { Button, Input, Table } from "@heroui/react";
+import { useUserListState, useUpdateUserStatus } from "@app/manage-web/hooks/user";
+import { Button, Dropdown, Input, Label, Link, Table } from "@heroui/react";
 import { useEffect, useState } from "react";
 import { useEnterSearch } from "@app/manage-web/utils/enter-search";
+import { UserStatus } from "@lib/common/consts/user";
+import { useToast } from "@app/manage-web/contexts/toast-context";
 
 export default function UserList() {
   const { userListState, fetchUserList } = useUserListState();
+  const { fetchUpdateUserStatus } = useUpdateUserStatus();
+  const toast = useToast();
   const [search, setSearch] = useState('');
 
   useEffect(() => {
@@ -13,6 +17,23 @@ export default function UserList() {
   }, [fetchUserList]);
 
   useEnterSearch(() => fetchUserList(1, 20, search));
+
+  const handleUpdateUserStatus = async (userId: number, userStatus: UserStatus) => {
+    try {
+      await fetchUpdateUserStatus({ userId, userStatus });
+      toast.add({
+        title: userStatus === UserStatus.Blacklisted ? "已加入黑名单" : "已解除黑名单",
+        variant: "success",
+      });
+      await fetchUserList(userListState.page || 1, userListState.size || 20, search);
+    } catch (e) {
+      toast.add({
+        title: "操作失败",
+        description: e instanceof Error ? e.message : "未知错误",
+        variant: "danger",
+      });
+    }
+  };
 
   return (
     <div>
@@ -42,6 +63,7 @@ export default function UserList() {
               <Table.Column>金币余额</Table.Column>
               <Table.Column>创建时间</Table.Column>
               <Table.Column>更新时间</Table.Column>
+              <Table.Column>操作</Table.Column>
             </Table.Header>
             <Table.Body>
               {
@@ -57,6 +79,30 @@ export default function UserList() {
                     <Table.Cell>{item.coinNum}</Table.Cell>
                     <Table.Cell>{item.createTime}</Table.Cell>
                     <Table.Cell>{item.updateTime}</Table.Cell>
+                    <Table.Cell>
+                      <Dropdown>
+                        <Link className={`no-underline hover:underline mr-2 ${item.userStatus === UserStatus.Blacklisted ? "" : "text-danger"}`}>
+                          {item.userStatus === UserStatus.Blacklisted ? "解除黑名单" : "加入黑名单"}
+                        </Link>
+                        <Dropdown.Popover>
+                          <Dropdown.Menu
+                            onAction={(key) => {
+                              if (key === "confirm") {
+                                const nextStatus = item.userStatus === UserStatus.Blacklisted ? UserStatus.Normal : UserStatus.Blacklisted;
+                                void handleUpdateUserStatus(item.id, nextStatus);
+                              }
+                            }}
+                          >
+                            <Dropdown.Item variant="danger" id="confirm">
+                              <Label>{item.userStatus === UserStatus.Blacklisted ? "确认解除" : "确认拉黑"}</Label>
+                            </Dropdown.Item>
+                            <Dropdown.Item id="cancel">
+                              <Label>取消</Label>
+                            </Dropdown.Item>
+                          </Dropdown.Menu>
+                        </Dropdown.Popover>
+                      </Dropdown>
+                    </Table.Cell>
                   </Table.Row>
                 ))
               }

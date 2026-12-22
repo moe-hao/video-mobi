@@ -1,6 +1,6 @@
 import { CalendarDate, type DateValue } from "@internationalized/date";
 import { DateField, DateRangePicker, I18nProvider, RangeCalendar } from "@heroui/react";
-import { memo, useCallback, useMemo, useState } from "react";
+import { Fragment, memo, useCallback, useMemo, useState, type MouseEvent } from "react";
 
 /** 时间戳组成的日期范围值 */
 export interface DateRangeValue {
@@ -66,6 +66,11 @@ function DateRange({
     [onChange],
   );
 
+  const handleGroupClick = (state?: { setOpen: (isOpen: boolean) => void }) => (e: MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    state?.setOpen(true);
+  };
+
   const isDateUnavailable = useCallback(
     (date: DateValue) => {
       if (!maxRangeDays || !value?.start || value.end) return false;
@@ -89,79 +94,83 @@ function DateRange({
         granularity="day"
         isDateUnavailable={maxRangeDays ? (isDateUnavailable as any) : undefined}
       >
-        <DateField.Group variant="secondary" fullWidth>
-          <DateField.Input slot="start">
-            {(segment) => <DateField.Segment segment={segment} />}
-          </DateField.Input>
-          <DateRangePicker.RangeSeparator />
-          <DateField.Input slot="end">
-            {(segment) => <DateField.Segment segment={segment} />}
-          </DateField.Input>
-          <DateField.Suffix>
-            {value && (
-              <button
-                type="button"
-                aria-label="Clear selection"
-                className="autocomplete__clear-button"
-                data-slot="autocomplete-clear-button"
-                tabIndex={-1}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleChange(null);
-                }}
-              >
-                <svg
-                  aria-hidden="true"
-                  aria-label="Close icon"
-                  fill="none"
-                  height="16"
-                  role="presentation"
-                  viewBox="0 0 16 16"
-                  width="16"
-                  xmlns="http://www.w3.org/2000/svg"
-                  data-slot="autocomplete-clear-button-icon"
-                >
-                  <path
-                    clipRule="evenodd"
-                    d="M3.47 3.47a.75.75 0 0 1 1.06 0L8 6.94l3.47-3.47a.75.75 0 1 1 1.06 1.06L9.06 8l3.47 3.47a.75.75 0 1 1-1.06 1.06L8 9.06l-3.47 3.47a.75.75 0 0 1-1.06-1.06L6.94 8 3.47 4.53a.75.75 0 0 1 0-1.06Z"
-                    fill="currentColor"
-                    fillRule="evenodd"
-                  />
-                </svg>
-              </button>
-            )}
-            <DateRangePicker.Trigger>
-              <DateRangePicker.TriggerIndicator />
-            </DateRangePicker.Trigger>
-          </DateField.Suffix>
-        </DateField.Group>
+        {(values: any) => (
+          <Fragment>
+            <DateField.Group variant="secondary" fullWidth onClickCapture={handleGroupClick(values?.state)}>
+              <DateField.Input slot="start">
+                {(segment) => <DateField.Segment segment={segment} />}
+              </DateField.Input>
+              <DateRangePicker.RangeSeparator />
+              <DateField.Input slot="end">
+                {(segment) => <DateField.Segment segment={segment} />}
+              </DateField.Input>
+              <DateField.Suffix>
+                {value && (
+                  <button
+                    type="button"
+                    aria-label="Clear selection"
+                    className="autocomplete__clear-button"
+                    data-slot="autocomplete-clear-button"
+                    tabIndex={-1}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleChange(null);
+                    }}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      aria-label="Close icon"
+                      fill="none"
+                      height="16"
+                      role="presentation"
+                      viewBox="0 0 16 16"
+                      width="16"
+                      xmlns="http://www.w3.org/2000/svg"
+                      data-slot="autocomplete-clear-button-icon"
+                    >
+                      <path
+                        clipRule="evenodd"
+                        d="M3.47 3.47a.75.75 0 0 1 1.06 0L8 6.94l3.47-3.47a.75.75 0 1 1 1.06 1.06L9.06 8l3.47 3.47a.75.75 0 1 1-1.06 1.06L8 9.06l-3.47 3.47a.75.75 0 0 1-1.06-1.06L6.94 8 3.47 4.53a.75.75 0 0 1 0-1.06Z"
+                        fill="currentColor"
+                        fillRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+                )}
+                <DateRangePicker.Trigger>
+                  <DateRangePicker.TriggerIndicator />
+                </DateRangePicker.Trigger>
+              </DateField.Suffix>
+            </DateField.Group>
 
-        <DateRangePicker.Popover>
-          <RangeCalendar aria-label="选择日期范围">
-            <RangeCalendar.Header>
-              <RangeCalendar.YearPickerTrigger>
-                <RangeCalendar.YearPickerTriggerHeading />
-                <RangeCalendar.YearPickerTriggerIndicator />
-              </RangeCalendar.YearPickerTrigger>
-              <RangeCalendar.NavButton slot="previous" />
-              <RangeCalendar.NavButton slot="next" />
-            </RangeCalendar.Header>
-            <RangeCalendar.Grid>
-              <RangeCalendar.GridHeader>
-                {(day) => <RangeCalendar.HeaderCell>{day}</RangeCalendar.HeaderCell>}
-              </RangeCalendar.GridHeader>
-              <RangeCalendar.GridBody>
-                {(date) => <RangeCalendar.Cell date={date} />}
-              </RangeCalendar.GridBody>
-            </RangeCalendar.Grid>
-            <RangeCalendar.YearPickerGrid>
-              <RangeCalendar.YearPickerGridBody>
-                {({ year }) => <RangeCalendar.YearPickerCell year={year} />}
-              </RangeCalendar.YearPickerGridBody>
-            </RangeCalendar.YearPickerGrid>
-          </RangeCalendar>
-        </DateRangePicker.Popover>
+            <DateRangePicker.Popover>
+              <RangeCalendar aria-label="选择日期范围">
+                <RangeCalendar.Header>
+                  <RangeCalendar.YearPickerTrigger>
+                    <RangeCalendar.YearPickerTriggerHeading />
+                    <RangeCalendar.YearPickerTriggerIndicator />
+                  </RangeCalendar.YearPickerTrigger>
+                  <RangeCalendar.NavButton slot="previous" />
+                  <RangeCalendar.NavButton slot="next" />
+                </RangeCalendar.Header>
+                <RangeCalendar.Grid>
+                  <RangeCalendar.GridHeader>
+                    {(day) => <RangeCalendar.HeaderCell>{day}</RangeCalendar.HeaderCell>}
+                  </RangeCalendar.GridHeader>
+                  <RangeCalendar.GridBody>
+                    {(date) => <RangeCalendar.Cell date={date} />}
+                  </RangeCalendar.GridBody>
+                </RangeCalendar.Grid>
+                <RangeCalendar.YearPickerGrid>
+                  <RangeCalendar.YearPickerGridBody>
+                    {({ year }) => <RangeCalendar.YearPickerCell year={year} />}
+                  </RangeCalendar.YearPickerGridBody>
+                </RangeCalendar.YearPickerGrid>
+              </RangeCalendar>
+            </DateRangePicker.Popover>
+          </Fragment>
+        )}
       </DateRangePicker>
     </I18nProvider>
   );
