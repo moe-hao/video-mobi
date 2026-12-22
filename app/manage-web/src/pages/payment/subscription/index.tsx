@@ -82,7 +82,7 @@ export default function SubscriptionList() {
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索订阅ID/编号"
-            className="w-64"
+            className="w-72"
             value={subscriptionListReq.subscriptionNo}
             onChange={(e) => setSubscriptionListReq({ ...subscriptionListReq, subscriptionNo: e.target.value })}
           />
@@ -90,12 +90,12 @@ export default function SubscriptionList() {
             aria-label="用户ID"
             variant="secondary"
             placeholder="搜索用户ID"
-            className="w-48"
+            className="w-72"
             value={subscriptionListReq.userId}
             onChange={(e) => setSubscriptionListReq({ ...subscriptionListReq, userId: e.target.value })}
           />
-          <SubscriptionStatusSelect className="w-64" value={subscriptionListReq.status as SubscriptionStatus} onChange={(status) => setSubscriptionListReq({ ...subscriptionListReq, status })} />
-          <SubscriptionChannelSelect className="w-64" value={subscriptionListReq.channel as PaymentChannel} onChange={(channel) => setSubscriptionListReq({ ...subscriptionListReq, channel })} />
+          <SubscriptionStatusSelect className="w-72" value={subscriptionListReq.status as SubscriptionStatus} onChange={(status) => setSubscriptionListReq({ ...subscriptionListReq, status })} />
+          <SubscriptionChannelSelect className="w-72" value={subscriptionListReq.channel as PaymentChannel} onChange={(channel) => setSubscriptionListReq({ ...subscriptionListReq, channel })} />
           <DateRange className="w-72" defaultValue={initDateRange} onChange={setDateRange} />
         </div>
         <Button variant="primary" size="sm" onClick={() => handleSearchSubscription(subscriptionListReq)}>查询</Button>

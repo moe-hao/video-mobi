@@ -19,7 +19,7 @@ export default function UserList() {
       <div className="flex items-center gap-4 mb-4">
         <div className="flex items-center gap-2">
           {/* <Label>Email: </Label> */}
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} variant="secondary" placeholder="搜索ID/用户名/邮箱" className="w-48" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} variant="secondary" placeholder="搜索ID/用户名/邮箱" className="w-72" />
         </div>
         <Button variant="primary" size="sm" onClick={() => fetchUserList(1, 20, search)}>查询</Button>
         <div className="flex-1"></div>

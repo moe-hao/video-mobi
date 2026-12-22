@@ -52,11 +52,12 @@ export default function ProductList() {
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索ID/域名"
+            className="w-72"
             value={productTableReq.search}
             onChange={(e) => setProductTableReq({ ...productTableReq, search: e.target.value })}
           />
           <RegionSelect
-            className="w-[192px]"
+            className="w-72"
             value={productTableReq.region}
             onChange={(region) => setProductTableReq({ ...productTableReq, region })}
           />

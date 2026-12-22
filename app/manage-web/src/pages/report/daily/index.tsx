@@ -142,7 +142,7 @@ export default function AdReportDailyList() {
             aria-label="广告账户ID"
             variant="secondary"
             placeholder="广告账户ID"
-            className="w-48"
+            className="w-72"
             value={adReportDailyReq.adAccountId}
             onChange={(e) => setAdReportDailyReq({ ...adReportDailyReq, adAccountId: e.target.value })}
           />
@@ -150,7 +150,7 @@ export default function AdReportDailyList() {
             aria-label="广告系列ID"
             variant="secondary"
             placeholder="广告系列ID"
-            className="w-48"
+            className="w-72"
             value={adReportDailyReq.campaignId}
             onChange={(e) => setAdReportDailyReq({ ...adReportDailyReq, campaignId: e.target.value })}
           />
@@ -158,12 +158,12 @@ export default function AdReportDailyList() {
             aria-label="广告ID"
             variant="secondary"
             placeholder="广告ID"
-            className="w-48"
+            className="w-72"
             value={adReportDailyReq.adId}
             onChange={(e) => setAdReportDailyReq({ ...adReportDailyReq, adId: e.target.value })}
           />
-          <PlatformSelect className="w-64" value={adReportDailyReq.platform} onChange={(platform) => setAdReportDailyReq({ ...adReportDailyReq, platform })} />
-          <RegionSelect className="w-64" value={adReportDailyReq.region as Region | ''} onChange={(region) => setAdReportDailyReq({ ...adReportDailyReq, region })} />
+          <PlatformSelect className="w-72" value={adReportDailyReq.platform} onChange={(platform) => setAdReportDailyReq({ ...adReportDailyReq, platform })} />
+          <RegionSelect className="w-72" value={adReportDailyReq.region as Region | ''} onChange={(region) => setAdReportDailyReq({ ...adReportDailyReq, region })} />
           <SingleDatePicker className="w-72" value={selectedDate} onChange={handleDateChange}/>
         </div>
         <Button variant="primary" size="sm" onClick={() => handleSearch(adReportDailyReq)}>查询</Button>

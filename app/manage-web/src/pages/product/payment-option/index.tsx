@@ -62,7 +62,7 @@ export default function PaymentOption() {
       <div className="flex items-center gap-4 mb-4">
         <div className="flex items-center gap-2">
           <Input
-            className="w-64"
+            className="w-72"
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索ID/名称"

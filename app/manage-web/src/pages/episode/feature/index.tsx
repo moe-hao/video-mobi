@@ -81,13 +81,13 @@ export default function EpisodeFeature() {
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索ID/编号/剧名/译名"
-            className="w-48"
+            className="w-72"
             value={collectionFeatureListReq.episodeSearch}
             onChange={(e) => setCollectionFeatureListReq({ ...collectionFeatureListReq, episodeSearch: e.target.value })}
           />
           <div className="relative">
             <LanguageSelect
-              className="w-48"
+              className="w-72"
               language={collectionFeatureListReq.languageCode as Language}
               onChange={(value) => setCollectionFeatureListReq({ ...collectionFeatureListReq, languageCode: value })}
             />

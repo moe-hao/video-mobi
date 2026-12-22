@@ -77,13 +77,13 @@ export default function EpisodeList() {
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索ID/编号/剧名/译名"
-            className="w-48"
+            className="w-72"
             value={collectionTableListReq.search}
             onChange={(e) => setCollectionTableListReq({ ...collectionTableListReq, search: e.target.value })}
           />
           <div className="relative">
             <LanguageSelect
-              className="w-[192px]"
+              className="w-72"
               language={collectionTableListReq.language as Language}
               onChange={(value) => setCollectionTableListReq({ ...collectionTableListReq, language: value })}
             />
@@ -100,12 +100,12 @@ export default function EpisodeList() {
             )}
           </div>
           <CollectionTypeSelect
-            className="w-[192px]"
+            className="w-72"
             collectionType={collectionTableListReq.type as CollectionType}
             onChange={(value) => setCollectionTableListReq({ ...collectionTableListReq, type: value })}
           />
           <PublishStatusSelect
-            className="w-[192px]"
+            className="w-72"
             publishStatus={collectionTableListReq.publishStatus as PublishStatus}
             onChange={(value) => setCollectionTableListReq({ ...collectionTableListReq, publishStatus: value })}
           />

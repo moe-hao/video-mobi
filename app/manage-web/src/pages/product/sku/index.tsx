@@ -64,11 +64,12 @@ export default function SkuList() {
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索ID/编号"
+            className="w-72"
             value={skuManageListReq.search}
             onChange={(e) => setSkuManageListReq({ ...skuManageListReq, search: e.target.value })}
           />
-          <ProductSelect className="w-64" value={skuManageListReq.productId} onChange={(productId) => setSkuManageListReq({ ...skuManageListReq, productId })} />
-          <RegionSelect className="w-64" value={skuManageListReq.region as Region | ""} onChange={(region) => setSkuManageListReq({ ...skuManageListReq, region })} />
+          <ProductSelect className="w-72" value={skuManageListReq.productId} onChange={(productId) => setSkuManageListReq({ ...skuManageListReq, productId })} />
+          <RegionSelect className="w-72" value={skuManageListReq.region as Region | ""} onChange={(region) => setSkuManageListReq({ ...skuManageListReq, region })} />
         </div>
         <Button variant="primary" size="sm" onClick={() => handleSearch(skuManageListReq)}>查询</Button>
         <div className="flex-1"></div>

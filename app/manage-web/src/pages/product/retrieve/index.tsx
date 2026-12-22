@@ -48,7 +48,7 @@ export default function RetrieveOptionList() {
           <Input
             aria-label="搜索"
             variant="secondary"
-            className="w-64"
+            className="w-72"
             placeholder="搜索ID/名称/关联"
             value={req.search}
             onChange={(e) => setReq({ ...req, search: e.target.value })}

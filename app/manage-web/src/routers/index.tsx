@@ -160,13 +160,7 @@ export const routers: RouterItem[] = [
         path: '/user/list',
         element: loadable(() => import('../pages/user/list')),
         isMenu: true,
-      },
-      {
-        name: '新增用户',
-        path: '/user/new_list',
-        element: loadable(() => import('../pages/user/list')),
-        isMenu: true,
-      },
+      }
     ]
   },
   {
