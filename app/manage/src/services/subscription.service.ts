@@ -6,7 +6,7 @@ import { formatUnixTime } from "@lib/common/utils/time";
 import { productDao } from "@lib/repo/dao/product.dao";
 import { subscriptionDao } from "@lib/repo/dao/subscription.dao";
 import { userDao } from "@lib/repo/dao/user.dao";
-import { antomProxy } from "@lib/repo/proxy/payment/antom";
+import { createSubscriptionChannelOperation } from "./subscription/subscription-chennel-operation";
 
 class SubscriptionService {
     async getSubscriptionList(req: SubscriptionListReq): Promise<SubscriptionListResp> {
@@ -52,11 +52,7 @@ class SubscriptionService {
         }
 
         const [productInfo] = await productDao.getProductListInIds([subscriptionInfo.productId]);
-
-        await antomProxy.cancelSubscription(productInfo.host, subscriptionInfo.subscriptionNo);
-        await subscriptionDao.updateSubscriptionById(req.subscriptionId, {
-            subscriptionStatus: SubscriptionStatus.Cancel
-        });
+        await createSubscriptionChannelOperation(productInfo, subscriptionInfo)?.cancel();
     }
 }
 

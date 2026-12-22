@@ -133,7 +133,7 @@ export default function SubscriptionList() {
                     <Table.Cell>{item.createTime} </Table.Cell>
                     <Table.Cell>{item.updateTime}</Table.Cell>
                     <Table.Cell>
-                      {item.subscriptionChannel === PaymentChannel.Antom && item.subscriptionStatus === SubscriptionStatus.Active && (
+                      {(item.subscriptionChannel === PaymentChannel.Antom || item.subscriptionChannel === PaymentChannel.UseePay) && item.subscriptionStatus === SubscriptionStatus.Active && (
                         <UnsubscribeButton
                           id={item.id}
                           onConfirm={(id) => cancelSubscription(id)}

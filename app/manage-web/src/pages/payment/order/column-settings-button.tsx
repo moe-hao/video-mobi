@@ -1,13 +1,13 @@
 import { Button, ListBox, Popover, type Selection } from "@heroui/react";
 import { Gear } from "@gravity-ui/icons";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 
 export interface ColumnDef {
   key: string;
   label: string;
 }
 
-export default function ColumnSettingsButton({ columns, storageKey, onChange }: {
+function ColumnSettingsButton({ columns, storageKey, onChange }: {
   columns: ColumnDef[];
   storageKey: string;
   onChange: (visibleColumns: Set<string>) => void;
@@ -61,3 +61,5 @@ export default function ColumnSettingsButton({ columns, storageKey, onChange }: 
     </Popover>
   );
 }
+
+export default memo(ColumnSettingsButton);

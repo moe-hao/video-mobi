@@ -1,14 +1,14 @@
-import type { AdminLoginResp } from "@lib/common/dto/admin.schema";
-import http from "@lib/common/utils/http/manage";
+import { useAuthStore } from "@app/manage-web/stores/auth-store";
 import { useCallback } from "react";
 
 export function useUserLoginState(): {
   fetchUserLogin: (username: string, password: string) => Promise<void>;
 } {
+  const login = useAuthStore((state) => state.login);
+
   const fetchUserLogin = useCallback(async (username: string, password: string) => {
-    const resp = await http.post<AdminLoginResp>(`/api/auth/login`, { username, password });
-    localStorage.setItem('token', resp.data.token);
-  }, []);
+    await login(username, password);
+  }, [login]);
 
   return {
     fetchUserLogin,

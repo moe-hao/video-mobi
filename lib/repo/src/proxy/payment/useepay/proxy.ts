@@ -86,6 +86,15 @@ class UseePayProxy {
             body: req,
         });
     }
+
+    async cancelSubscription(appId: string, subscriptionId: string): Promise<{ status: string }> {
+        return await this.request<{ status: string }>({
+            path: `/api/v1/subscriptions/${subscriptionId}/cancel`,
+            method: "POST",
+            appId: appId,
+            body: {},
+        });
+    }
 }
 
 export const useePayProxy = new UseePayProxy();

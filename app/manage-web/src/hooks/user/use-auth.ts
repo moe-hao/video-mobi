@@ -1,20 +1,16 @@
 import { useLocation, useNavigate } from "react-router";
-import { useEffect, useState, createContext, useContext } from "react";
-import type { AdminInfoResp } from "@lib/common/dto/admin.schema";
+import { useEffect } from "react";
+import { useAuthStore } from "@app/manage-web/stores/auth-store";
 import http from "@lib/common/utils/http/manage";
 
-interface AuthContextType {
-  user: AdminInfoResp | null;
-}
-
-export const AuthContext = createContext<AuthContextType>({ user: null });
-
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => useAuthStore((state) => state.user);
 
 export function useAuthCheck() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState<AdminInfoResp | null>(null);
+  const user = useAuthStore((state) => state.user);
+  const fetchUserInfo = useAuthStore((state) => state.fetchUserInfo);
+  const clearAuth = useAuthStore((state) => state.clearAuth);
 
   useEffect(() => {
     if (location.pathname === '/user/login') {
@@ -23,16 +19,14 @@ export function useAuthCheck() {
 
     const checkAuth = async () => {
       try {
-        const resp = await http.get<AdminInfoResp>(`/api/auth/info`);
-        setUser(resp.data);
-        localStorage.setItem('user', JSON.stringify(resp.data));
+        await fetchUserInfo();
       } catch {
-        localStorage.removeItem('user');
+        clearAuth();
         navigate('/user/login');
       }
     };
     checkAuth();
-  }, [navigate, location.pathname]);
+  }, [navigate, location.pathname, fetchUserInfo, clearAuth]);
 
   return { user };
 }
@@ -41,9 +35,9 @@ export function useAuthLogout(): {
   handleLogout: () => Promise<void>;
 } {
   const navigate = useNavigate();
+  const logout = useAuthStore((state) => state.logout);
   const handleLogout = async () => {
-    await http.post(`/api/auth/logout`);
-    localStorage.removeItem('token');
+    await logout();
     navigate('/user/login');
   }
   return { handleLogout };

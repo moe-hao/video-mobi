@@ -1,18 +1,24 @@
 import { useUserLoginState } from "@app/manage-web/hooks/user";
+import { useToast } from "@app/manage-web/contexts/toast-context";
 import { Button, Input } from "@heroui/react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
 export default function UserLogin() {
   const { fetchUserLogin } = useUserLoginState();
+  const toast = useToast();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
   const handleLogin = async () => {
-    await fetchUserLogin(username, password);
-    navigate('/dashboard/view');
+    try {
+      await fetchUserLogin(username, password);
+      navigate('/dashboard/view');
+    } catch (e) {
+      toast.add({ title: "登录失败", description: e instanceof Error ? e.message : "未知错误", variant: "danger" });
+    }
   };
 
   return (

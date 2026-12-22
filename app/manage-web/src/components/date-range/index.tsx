@@ -1,6 +1,6 @@
 import { CalendarDate, type DateValue } from "@internationalized/date";
 import { DateField, DateRangePicker, I18nProvider, RangeCalendar } from "@heroui/react";
-import { useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 
 /** 时间戳组成的日期范围值 */
 export interface DateRangeValue {
@@ -32,7 +32,7 @@ function calendarDateToTimestamp(date: DateValue, endOfDay = false): number {
   return Math.floor(d.getTime() / 1000);
 }
 
-export default function DateRange({
+function DateRange({
   className = "w-72",
   startName = "开始日期",
   endName = "结束日期",
@@ -166,6 +166,8 @@ export default function DateRange({
     </I18nProvider>
   );
 }
+
+export default memo(DateRange);
 
 /** 将日期转为 Unix 时间戳（本地时区） */
 export function dateToUnixTimestamp(date: DateValue, endOfDay = false): number {

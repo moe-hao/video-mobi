@@ -30,3 +30,5 @@ lerna-debug.log*
 dist/
 secret/
 configs/
+mobi-web-vue/
+.trae/

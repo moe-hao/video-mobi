@@ -24,6 +24,7 @@
       "@app/manage-web/*": ["./app/manage-web/src/*"],
       "@app/mobi/*": ["./app/mobi/src/*"],
       "@app/mobi-web/*": ["./app/mobi-web/src/*"],
+      "@app/mobi-web-vue/*": ["./app/mobi-web-vue/src/*"],
       "@app/openapi/*": ["./app/openapi/src/*"],
       "@app/order/*": ["./app/order/src/*"],
       "@app/task/*": ["./app/task/src/*"],

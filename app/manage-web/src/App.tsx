@@ -3,7 +3,7 @@ import { ArrowRightFromSquare, Gear } from '@gravity-ui/icons';
 import { useLocation, useNavigate } from "react-router";
 import Menu from "./components/menu";
 import ViewRouter from "./routers";
-import { useAuthCheck, AuthContext, useAuthLogout } from "./hooks/user";
+import { useAuthCheck, useAuthLogout } from "./hooks/user";
 import { ToastProvider } from "./contexts/toast-context";
 
 export default function App() {
@@ -23,8 +23,7 @@ export default function App() {
 
   return (
     <ToastProvider>
-      <AuthContext.Provider value={{ user }}>
-        <div className="flex h-screen gray-100">
+      <div className="flex h-screen gray-100">
           <aside className="w-60 border-r border-gray-200 px-2 py-2 flex flex-col">
             <div className="text-lg font-bold text-center h-14 flex items-center justify-center">
               🌟 Red BlinBlin 后台管理
@@ -53,11 +52,10 @@ export default function App() {
               </Button>
             </div>
           </aside>
-          <main className="flex-1 h-screen p-6 overflow-auto">
-            <ViewRouter />
-          </main>
-        </div>
-      </AuthContext.Provider>
+        <main className="flex-1 h-screen p-6 overflow-auto">
+          <ViewRouter />
+        </main>
+      </div>
     </ToastProvider>
   );
 }

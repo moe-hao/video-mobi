@@ -136,18 +136,18 @@ export default function DailyGroup() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">日报分组</div>
       </div>
-      <Tabs defaultSelectedKey="facebook">
+      <Tabs defaultSelectedKey="tiktok">
         <Tabs.ListContainer>
           <Tabs.List aria-label="平台">
-            <Tabs.Tab id="facebook">Facebook<Tabs.Indicator /></Tabs.Tab>
             <Tabs.Tab id="tiktok">TikTok<Tabs.Indicator /></Tabs.Tab>
+            <Tabs.Tab id="facebook">Facebook<Tabs.Indicator /></Tabs.Tab>
           </Tabs.List>
         </Tabs.ListContainer>
-        <Tabs.Panel id="facebook">
-          <DailyGroupPanel platform={PixelPlatform.Facebook} />
-        </Tabs.Panel>
         <Tabs.Panel id="tiktok">
           <DailyGroupPanel platform={PixelPlatform.TikTok} />
+        </Tabs.Panel>
+        <Tabs.Panel id="facebook">
+          <DailyGroupPanel platform={PixelPlatform.Facebook} />
         </Tabs.Panel>
       </Tabs>
     </div>
