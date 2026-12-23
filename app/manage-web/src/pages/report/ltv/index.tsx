@@ -77,15 +77,15 @@ export default function LtvReport() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">LTV 报表</div>
       </div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <DateRange
-            className="w-72"
+            className="w-full sm:w-72"
             defaultValue={defaultDateRange}
             onChange={handleDateRangeChange}
           />
           <ProductMultipleSelect
-            className="w-72"
+            className="w-full sm:w-72"
             value={selectedProductIds}
             onChange={(productIds) => {
               setSelectedProductIds(productIds);
@@ -93,12 +93,12 @@ export default function LtvReport() {
             }}
           />
           <SubscriptionChannelSelect
-            className="w-72"
+            className="w-full sm:w-72"
             value={req.paymentChannel as PaymentChannel | ''}
             onChange={(channel) => setReq({ ...req, paymentChannel: channel })}
           />
           <PaymentTypeSelect
-            className="w-72"
+            className="w-full sm:w-72"
             value={req.paymentType as PaymentType | ''}
             onChange={(type) => setReq({ ...req, paymentType: type })}
           />

@@ -78,19 +78,19 @@ export default function EpisodeFeature() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-bold">首页推荐</div>
       </div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Input
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索ID/编号/剧名/译名"
-            className="w-72"
+            className="w-full sm:w-72"
             value={collectionFeatureListReq.episodeSearch}
             onChange={(e) => setCollectionFeatureListReq({ ...collectionFeatureListReq, episodeSearch: e.target.value })}
           />
           <div className="relative">
             <LanguageSelect
-              className="w-72"
+              className="w-full sm:w-72"
               language={collectionFeatureListReq.languageCode as Language}
               onChange={(value) => setCollectionFeatureListReq({ ...collectionFeatureListReq, languageCode: value })}
             />
@@ -125,7 +125,7 @@ export default function EpisodeFeature() {
         )}
         <Table>
         <Table.ScrollContainer>
-          <Table.Content aria-label="Team members" className="min-w-[600px]">
+          <Table.Content aria-label="Team members" className="mobile-stack min-w-[600px]">
             <Table.Header>
               <Table.Column>ID</Table.Column>
               <Table.Column isRowHeader>推荐剧集</Table.Column>

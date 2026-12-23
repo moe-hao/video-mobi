@@ -90,13 +90,13 @@ export default function SubscriptionList() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">订阅管理</div>
       </div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Input
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索订阅ID/编号"
-            className="w-72"
+            className="w-full sm:w-72"
             value={subscriptionListReq.subscriptionNo}
             onChange={(e) => setSubscriptionListReq({ ...subscriptionListReq, subscriptionNo: e.target.value })}
           />
@@ -104,13 +104,13 @@ export default function SubscriptionList() {
             aria-label="用户ID"
             variant="secondary"
             placeholder="搜索用户ID"
-            className="w-72"
+            className="w-full sm:w-72"
             value={subscriptionListReq.userId}
             onChange={(e) => setSubscriptionListReq({ ...subscriptionListReq, userId: e.target.value })}
           />
-          <SubscriptionStatusSelect className="w-72" value={subscriptionListReq.status as SubscriptionStatus} onChange={(status) => setSubscriptionListReq({ ...subscriptionListReq, status })} />
-          <SubscriptionChannelSelect className="w-72" value={subscriptionListReq.channel as PaymentChannel} onChange={(channel) => setSubscriptionListReq({ ...subscriptionListReq, channel })} />
-          <DateRange className="w-72" defaultValue={initDateRange} onChange={setDateRange} />
+          <SubscriptionStatusSelect className="w-full sm:w-72" value={subscriptionListReq.status as SubscriptionStatus} onChange={(status) => setSubscriptionListReq({ ...subscriptionListReq, status })} />
+          <SubscriptionChannelSelect className="w-full sm:w-72" value={subscriptionListReq.channel as PaymentChannel} onChange={(channel) => setSubscriptionListReq({ ...subscriptionListReq, channel })} />
+          <DateRange className="w-full sm:w-72" defaultValue={initDateRange} onChange={setDateRange} />
         </div>
         <Button variant="primary" size="sm" onClick={() => handleSearchSubscription(subscriptionListReq)}>查询</Button>
         <div className="flex-1"></div>
@@ -123,7 +123,7 @@ export default function SubscriptionList() {
         )}
         <Table>
           <Table.ScrollContainer>
-            <Table.Content aria-label="Team members" className="min-w-[600px]">
+            <Table.Content aria-label="Team members" className="mobile-stack min-w-[600px]">
               <Table.Header>
                 <Table.Column>ID</Table.Column>
                 <Table.Column isRowHeader>订阅编号</Table.Column>

@@ -33,7 +33,7 @@ function calendarDateToTimestamp(date: DateValue, endOfDay = false): number {
 }
 
 function DateRange({
-  className = "w-72",
+  className = "w-full sm:w-72",
   startName = "开始日期",
   endName = "结束日期",
   defaultValue = null,
@@ -86,7 +86,7 @@ function DateRange({
     <I18nProvider locale="zh-CN">
       <DateRangePicker
         aria-label="选择日期范围"
-        className={className}
+        className={`mobile-full ${className}`}
         value={value as any}
         onChange={handleChange as any}
         startName={startName}

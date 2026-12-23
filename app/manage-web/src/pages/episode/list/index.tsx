@@ -74,19 +74,19 @@ export default function EpisodeList() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-bold">剧集列表</div>
       </div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Input
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索ID/编号/剧名/译名"
-            className="w-72"
+            className="w-full sm:w-72"
             value={collectionTableListReq.search}
             onChange={(e) => setCollectionTableListReq({ ...collectionTableListReq, search: e.target.value })}
           />
           <div className="relative">
             <LanguageSelect
-              className="w-72"
+              className="w-full sm:w-72"
               language={collectionTableListReq.language as Language}
               onChange={(value) => setCollectionTableListReq({ ...collectionTableListReq, language: value })}
             />
@@ -103,12 +103,12 @@ export default function EpisodeList() {
             )}
           </div>
           <CollectionTypeSelect
-            className="w-72"
+            className="w-full sm:w-72"
             collectionType={collectionTableListReq.type as CollectionType}
             onChange={(value) => setCollectionTableListReq({ ...collectionTableListReq, type: value })}
           />
           <PublishStatusSelect
-            className="w-72"
+            className="w-full sm:w-72"
             publishStatus={collectionTableListReq.publishStatus as PublishStatus}
             onChange={(value) => setCollectionTableListReq({ ...collectionTableListReq, publishStatus: value })}
           />
@@ -125,7 +125,7 @@ export default function EpisodeList() {
         )}
         <Table>
           <Table.ScrollContainer>
-            <Table.Content aria-label="Team members" className="min-w-[600px]">
+            <Table.Content aria-label="Team members" className="mobile-stack min-w-[600px]">
               <Table.Header>
                 <Table.Column>ID</Table.Column>
                 <Table.Column isRowHeader>基本信息</Table.Column>

@@ -46,12 +46,12 @@ export default function RetrieveOptionList() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">挽留配置</div>
       </div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Input
             aria-label="搜索"
             variant="secondary"
-            className="w-72"
+            className="w-full sm:w-72"
             placeholder="搜索ID/名称/关联"
             value={req.search}
             onChange={(e) => setReq({ ...req, search: e.target.value })}
@@ -63,7 +63,7 @@ export default function RetrieveOptionList() {
       </div>
       <Table>
         <Table.ScrollContainer>
-          <Table.Content aria-label="挽留配置列表" className="w-max min-w-full">
+          <Table.Content aria-label="挽留配置列表" className="mobile-stack w-max min-w-full">
             <Table.Header>
               <Table.Column className="whitespace-nowrap">ID</Table.Column>
               <Table.Column className="whitespace-nowrap" isRowHeader>名称</Table.Column>

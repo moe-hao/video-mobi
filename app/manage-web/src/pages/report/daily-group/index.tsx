@@ -37,9 +37,9 @@ function DailyGroupPanel({ platform }: { platform: number }) {
 
   return (
     <div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
         <DateRange
-          className="w-72"
+          className="w-full sm:w-72"
           defaultValue={dateRange}
           onChange={(range) => {
             setDateRange(range);
@@ -51,7 +51,7 @@ function DailyGroupPanel({ platform }: { platform: number }) {
           }}
         />
         <RegionSelect
-          className="w-72"
+          className="w-full sm:w-72"
           value={req.country as Region | ''}
           onChange={(country) => setReq({ ...req, country })}
         />

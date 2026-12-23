@@ -31,8 +31,8 @@ export default function UserLogin() {
       </div>
 
       <div className="flex-1 flex items-center justify-center bg-gray-50">
-        <div className="w-full max-w-md px-8">
-          <div className="bg-white p-8 rounded-xl shadow-lg lg:w-120">
+        <div className="w-full max-w-md px-5 sm:px-8">
+          <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg lg:w-120">
             <h2 className="text-2xl font-semibold text-gray-800 mb-6">管理后台用户登录</h2>
             <div className="space-y-4">
               <Input

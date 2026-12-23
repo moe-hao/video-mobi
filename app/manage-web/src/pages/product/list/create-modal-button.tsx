@@ -28,7 +28,7 @@ export default function CreateModalButton({ onSuccess }: { onSuccess?: () => voi
       <Button variant="primary" size="sm" onClick={() => setIsOpen(true)}>新建产品</Button>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container size="lg">
-          <Modal.Dialog aria-label="编辑剧集" className="gray-100 min-w-[600px]">
+          <Modal.Dialog aria-label="编辑剧集" className="gray-100 sm:min-w-[600px]">
             <Modal.CloseTrigger />
             <Modal.Header className="p-2">
               <Modal.Heading>新建产品</Modal.Heading>

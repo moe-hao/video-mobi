@@ -36,7 +36,7 @@ export default function EditModalButton({ product, onSuccess }: { product: Produ
       <Link className="no-underline hover:underline text-accent mr-2" onClick={() => setIsOpen(true)}>编辑</Link>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container size="lg">
-          <Modal.Dialog aria-label="编辑剧集" className="gray-100 min-w-[600px]">
+          <Modal.Dialog aria-label="编辑剧集" className="gray-100 sm:min-w-[600px]">
             <Modal.CloseTrigger />
             <Modal.Header className="p-2">
               <Modal.Heading>编辑产品</Modal.Heading>

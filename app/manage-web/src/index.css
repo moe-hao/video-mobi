@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "./mobile.css";
 
 /*
  * HeroUI Theme Customization
@@ -96,4 +97,9 @@
 
 body {
   background-color: oklch(97.02% 0 253.83);
+}
+
+.table__scroll-container {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }

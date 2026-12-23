@@ -49,17 +49,21 @@ export default function ConfigUnlockButton({ collectionId }: { collectionId: num
             <Modal.Body>
               {
                 configList.map((item, index) => (
-                  <div key={index} className="flex flex-row items-center gap-4 mb-2">
-                    <Label className="w-10 shrink-0  text-right">集数</Label>
-                    <Input variant="secondary" className="w-full" placeholder="5-10" value={item.epRange} onChange={(e) => updateConfigItem(index, 'epRange', e.target.value)} />
-                    <Label className="w-16 shrink-0  text-right">解锁金币: </Label>
-                    <Input variant="secondary" className="w-full" type="number" placeholder="10" value={item.unlockCoin} onChange={(e) => updateConfigItem(index, 'unlockCoin', Number(e.target.value))} />
-                    <div className="w-6 shrink-0">
-                      {index > 0 && (
-                        <Button isIconOnly className="w-4 h-4 min-w-4 rounded-full p-0" variant="danger" onClick={() => setConfigList(configList.filter((i) => i !== item))}>
-                          <Minus />
-                        </Button>
-                      )}
+                  <div key={index} className="flex flex-col gap-2 mb-4 sm:flex-row sm:items-center sm:gap-4 sm:mb-2">
+                    <div className="flex flex-1 items-center gap-2 sm:gap-4">
+                      <Label className="w-10 shrink-0 text-right">集数</Label>
+                      <Input variant="secondary" className="w-full sm:flex-1" placeholder="5-10" value={item.epRange} onChange={(e) => updateConfigItem(index, 'epRange', e.target.value)} />
+                    </div>
+                    <div className="flex flex-1 items-center gap-2 sm:gap-4">
+                      <Label className="w-16 shrink-0 text-right">解锁金币: </Label>
+                      <Input variant="secondary" className="w-full sm:flex-1" type="number" placeholder="10" value={item.unlockCoin} onChange={(e) => updateConfigItem(index, 'unlockCoin', Number(e.target.value))} />
+                      <div className="w-6 shrink-0">
+                        {index > 0 && (
+                          <Button isIconOnly className="w-4 h-4 min-w-4 rounded-full p-0" variant="danger" onClick={() => setConfigList(configList.filter((i) => i !== item))}>
+                            <Minus />
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))

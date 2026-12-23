@@ -132,20 +132,20 @@ export default function AdReportDailyList() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">运营日报表</div>
       </div>
-      <div className="flex gap-6 mb-4 text-sm">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 mb-4 text-sm">
         <div>总花费: <span className="font-semibold">${Number(adReportDailyListState?.sumSpend ?? 0).toFixed(2)}</span></div>
         <div>总购物转化价值: <span className="font-semibold">${Number(adReportDailyListState?.sumPurchasesConversionValue ?? 0).toFixed(2)}</span></div>
         <div>总ROAS: <span className="font-semibold">{(Number(adReportDailyListState?.sumPurchasesConversionValue ?? 0) / Number(adReportDailyListState?.sumSpend || 1)).toFixed(6)}</span></div>
         <div>转化次数: <span className="font-semibold">{Number(adReportDailyListState?.sumPurchaseConversionCount ?? 0)}</span></div>
         <div>平均购物转化成本: <span className="font-semibold">${adReportDailyListState?.sumPurchaseConversionCount ? (Number(adReportDailyListState?.sumSpend ?? 0) / adReportDailyListState.sumPurchaseConversionCount).toFixed(2) : '0.00'}</span></div>
       </div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Input
             aria-label="广告账户ID"
             variant="secondary"
             placeholder="广告账户ID"
-            className="w-72"
+            className="w-full sm:w-72"
             value={adReportDailyReq.adAccountId}
             onChange={(e) => setAdReportDailyReq({ ...adReportDailyReq, adAccountId: e.target.value })}
           />
@@ -153,7 +153,7 @@ export default function AdReportDailyList() {
             aria-label="广告系列ID"
             variant="secondary"
             placeholder="广告系列ID"
-            className="w-72"
+            className="w-full sm:w-72"
             value={adReportDailyReq.campaignId}
             onChange={(e) => setAdReportDailyReq({ ...adReportDailyReq, campaignId: e.target.value })}
           />
@@ -161,13 +161,13 @@ export default function AdReportDailyList() {
             aria-label="广告ID"
             variant="secondary"
             placeholder="广告ID"
-            className="w-72"
+            className="w-full sm:w-72"
             value={adReportDailyReq.adId}
             onChange={(e) => setAdReportDailyReq({ ...adReportDailyReq, adId: e.target.value })}
           />
-          <PlatformSelect className="w-72" value={adReportDailyReq.platform} onChange={(platform) => setAdReportDailyReq({ ...adReportDailyReq, platform })} />
-          <RegionSelect className="w-72" value={adReportDailyReq.region as Region | ''} onChange={(region) => setAdReportDailyReq({ ...adReportDailyReq, region })} />
-          <SingleDatePicker className="w-72" value={selectedDate} onChange={handleDateChange}/>
+          <PlatformSelect className="w-full sm:w-72" value={adReportDailyReq.platform} onChange={(platform) => setAdReportDailyReq({ ...adReportDailyReq, platform })} />
+          <RegionSelect className="w-full sm:w-72" value={adReportDailyReq.region as Region | ''} onChange={(region) => setAdReportDailyReq({ ...adReportDailyReq, region })} />
+          <SingleDatePicker className="w-full sm:w-72" value={selectedDate} onChange={handleDateChange}/>
         </div>
         <Button variant="primary" size="sm" onClick={() => handleSearch(adReportDailyReq)}>查询</Button>
         <div className="flex-1"></div>

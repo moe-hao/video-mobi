@@ -56,12 +56,12 @@ export default function Dispute() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">Dispute Order</div>
       </div>
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-6">
         <Input
           aria-label="order"
           variant="secondary"
           placeholder="Order No / Channel No"
-          className="w-72"
+          className="w-full sm:w-72"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -113,7 +113,7 @@ export default function Dispute() {
 
           {/* Tabs + History */}
           <section>
-            <div className="flex gap-1 border-b border-gray-200 mb-4">
+            <div className="flex gap-1 border-b border-gray-200 mb-4 overflow-x-auto">
               <TabButton label="Watch History" active={activeTab === 'watch'} onClick={() => setActiveTab('watch')} />
               <TabButton label="Coin History" active={activeTab === 'coin'} onClick={() => setActiveTab('coin')} />
             </div>

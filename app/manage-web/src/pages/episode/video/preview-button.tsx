@@ -20,7 +20,7 @@ export function PreviewButton({ id }: { id: number }) {
       </Link>
       <Modal.Backdrop>
         <Modal.Container>
-          <Modal.Dialog className="sm:max-w-[360px]">
+          <Modal.Dialog className="max-w-[360px]">
             <Modal.CloseTrigger />
             <Modal.Body>
               {src !== null && (

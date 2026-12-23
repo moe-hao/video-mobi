@@ -43,35 +43,37 @@ export default function TablePagination({ page, size, total, sizeOptions = [], o
   }, [page, totalPages]);
 
   return (
-    <div className="mt-1">
+    <div className="mt-1 table-pagination">
       <Pagination>
         <Pagination.Summary>
-          <span>每页</span>
-          <Select
-            variant="secondary"
-            aria-label="page-size"
-            key={size.toString()}
-            className="w-20 text-sm"
-            defaultValue={size.toString()}
-            onChange={(value) => onSizeChange?.(Number(value))}
-          >
-            <Select.Trigger>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                {availableSizes.map((o) => (
-                  <ListBox.Item key={o} id={o.toString()} textValue={o.toString()}>{o}</ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
-          <span>条</span>
-          <span>共 {totalPages} 页</span>
-          <span>共 {total} 条记录</span>
+          <span className="font-medium text-gray-700">共 {total} 条</span>
+          <span>第 {totalPages > 0 ? page : 0}/{totalPages} 页</span>
+          <span className="inline-flex items-center gap-1">
+            每页
+            <Select
+              variant="secondary"
+              aria-label="page-size"
+              key={size.toString()}
+              className="text-sm"
+              defaultValue={size.toString()}
+              onChange={(value) => onSizeChange?.(Number(value))}
+            >
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {availableSizes.map((o) => (
+                    <ListBox.Item key={o} id={o.toString()} textValue={o.toString()}>{o}</ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
+            条
+          </span>
         </Pagination.Summary>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Pagination.Content>
             {page > 1 && (
               <Pagination.Item>
@@ -79,7 +81,7 @@ export default function TablePagination({ page, size, total, sizeOptions = [], o
                   onPress={() => onPageChange?.(page - 1)}
                 >
                   <Pagination.PreviousIcon />
-                  <span>上一页</span>
+                  <span className="hidden sm:inline">上一页</span>
                 </Pagination.Previous>
               </Pagination.Item>
             )}
@@ -106,7 +108,7 @@ export default function TablePagination({ page, size, total, sizeOptions = [], o
                 <Pagination.Next
                   onPress={() => onPageChange?.(page + 1)}
                 >
-                  <span>下一页</span>
+                  <span className="hidden sm:inline">下一页</span>
                   <Pagination.NextIcon />
                 </Pagination.Next>
               </Pagination.Item>

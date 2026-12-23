@@ -40,16 +40,16 @@ export default function UserBlacklist() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">黑名单列表</div>
       </div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
-        <div className="flex items-center gap-2">
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} variant="secondary" placeholder="搜索ID/用户名/邮箱" className="w-72" />
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} variant="secondary" placeholder="搜索ID/用户名/邮箱" className="w-full sm:w-72" />
         </div>
         <Button variant="primary" size="sm" onClick={() => fetchUserList(1, 20, search, UserStatus.Blacklisted)}>查询</Button>
         <div className="flex-1"></div>
       </div>
       <Table>
         <Table.ScrollContainer>
-          <Table.Content aria-label="Blacklist members" className="whitespace-nowrap">
+          <Table.Content aria-label="Blacklist members" className="mobile-stack whitespace-nowrap">
             <Table.Header>
               <Table.Column isRowHeader>ID</Table.Column>
               <Table.Column>编号</Table.Column>

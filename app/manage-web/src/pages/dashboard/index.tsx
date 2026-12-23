@@ -48,10 +48,10 @@ export default function Dashboard() {
   return (
     <div>
       <div className="text-lg font-semibold text-gray-700 mb-5">欢迎使用后台管理系统</div>
-      <div className="flex items-center gap-3 mb-6">
+      <div className="flex flex-wrap items-center gap-3 mb-6">
         <span className="text-base text-gray-600">广告数据汇总</span>
         <SingleDatePicker
-          className="w-72"
+          className="w-full sm:w-72"
           value={selectedDate}
           onChange={handleDateChange}
         />
@@ -76,7 +76,7 @@ function SummarySection({ title, summary, hasData }: { title: string; summary: A
     <div>
       <div className="text-sm font-medium text-gray-600 mb-2">{title}</div>
       {hasData ? (
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <SummaryCard label="总花费" value={`$${Number(summary.spend).toLocaleString()}`} />
           <SummaryCard label="总购物转化价值" value={`$${Number(summary.purchasesConversionValue).toLocaleString()}`} />
           <SummaryCard label="ROAS" value={summary.purchaseRoas} />

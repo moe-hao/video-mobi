@@ -8,7 +8,7 @@ export default memo(function OrderTable({ list, visibleColumns }: { list: OrderL
   return (
     <Table>
       <Table.ScrollContainer>
-        <Table.Content aria-label="Team members" className="w-max min-w-full">
+        <Table.Content aria-label="Team members" className="mobile-stack w-max min-w-full">
           <Table.Header>
             {visibleColumns.has('id') && <Table.Column className="whitespace-nowrap">ID</Table.Column>}
             {visibleColumns.has('bizId') && <Table.Column className="whitespace-nowrap" isRowHeader>编号</Table.Column>}

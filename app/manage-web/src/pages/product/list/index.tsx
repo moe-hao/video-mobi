@@ -49,18 +49,18 @@ export default function ProductList() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">产品管理</div>
       </div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Input
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索ID/域名"
-            className="w-72"
+            className="w-full sm:w-72"
             value={productTableReq.search}
             onChange={(e) => setProductTableReq({ ...productTableReq, search: e.target.value })}
           />
           <RegionSelect
-            className="w-72"
+            className="w-full sm:w-72"
             value={productTableReq.region}
             onChange={(region) => setProductTableReq({ ...productTableReq, region })}
           />
@@ -71,7 +71,7 @@ export default function ProductList() {
       </div>
       <Table>
         <Table.ScrollContainer>
-          <Table.Content aria-label="Team members" className="w-max min-w-full">
+          <Table.Content aria-label="Team members" className="mobile-stack w-max min-w-full">
             <Table.Header>
               <Table.Column className="whitespace-nowrap">ID</Table.Column>
               <Table.Column className="whitespace-nowrap" isRowHeader>域名</Table.Column>

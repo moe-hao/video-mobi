@@ -35,13 +35,13 @@ export default function EditModalButton({ item, onSuccess }: { item: CollectionT
       <Link className="no-underline hover:underline text-accent mr-2" onClick={() => setIsOpen(true)}>编辑</Link>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container size="lg">
-          <Modal.Dialog aria-label="编辑剧集" className="gray-100 min-w-[600px]">
+          <Modal.Dialog aria-label="编辑剧集" className="gray-100 sm:min-w-[600px]">
             <Modal.CloseTrigger />
             <Modal.Header className="p-2">
               <Modal.Heading>编辑剧集 {item.id} / 编号: {item.bizId}</Modal.Heading>
             </Modal.Header>
             <Modal.Body className="flex flex-col gap-4 p-2">
-              <div className="flex flex-row gap-4">
+              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
                 <OperateImage cover={collectionEditReq.cover} setCover={(cover) => setCollectionEditReq({ ...collectionEditReq, cover })} />
                 <div className="flex flex-col gap-3 flex-1">
                   <div className="flex flex-row items-center gap-2">
@@ -52,7 +52,7 @@ export default function EditModalButton({ item, onSuccess }: { item: CollectionT
                     <Label className="w-10 shrink-0 text-right">译名</Label>
                     <Input variant="secondary" className="w-full" value={collectionEditReq.name} onChange={(e) => setCollectionEditReq({ ...collectionEditReq, name: e.target.value })} />
                   </div>
-                  <div className="flex flex-row items-center gap-2">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2">
                     <div className="flex flex-row items-center gap-2 flex-1">
                       <Label className="w-10 shrink-0 text-right">语言</Label>
                       <LanguageSelect className="w-full" language={collectionEditReq.languageCode} onChange={(value) => setCollectionEditReq({ ...collectionEditReq, languageCode: value as Language })} />
@@ -72,7 +72,7 @@ export default function EditModalButton({ item, onSuccess }: { item: CollectionT
                   </div>
                 </div>
               </div>
-              <div className="flex flex-row gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
                 <div className="flex flex-row items-center gap-4 flex-1">
                   <Label className="w-14 shrink-0" >总集数</Label>
                   <Input variant="secondary" className="w-full" value={collectionEditReq.episodes} onChange={(e) => setCollectionEditReq({ ...collectionEditReq, episodes: Number(e.target.value) })} />

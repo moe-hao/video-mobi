@@ -28,7 +28,7 @@ export default function UploadButton({ collectionBizId, onClose }: UploadButtonP
       <Button variant="secondary" size="sm" onClick={() => setIsOpen(true)}>上传视频</Button>
       <Drawer.Backdrop isDismissable={false}>
         <Drawer.Content placement="right">
-          <Drawer.Dialog aria-label="上传视频" className="w-[600px]">
+          <Drawer.Dialog aria-label="上传视频" className="w-full max-w-full sm:w-[600px] sm:max-w-[85vw]">
             <Drawer.CloseTrigger />
             <Drawer.Header className="p-2">
               <Drawer.Heading>上传视频</Drawer.Heading>
@@ -51,7 +51,7 @@ export default function UploadButton({ collectionBizId, onClose }: UploadButtonP
               <div>
                 <Table>
                   <Table.ScrollContainer>
-                    <Table.Content aria-label="upload-list" className="w-full">
+                    <Table.Content aria-label="upload-list" className="mobile-stack w-full">
                       <Table.Header>
                         <Table.Column isRowHeader>文件</Table.Column>
                         <Table.Column>集数</Table.Column>

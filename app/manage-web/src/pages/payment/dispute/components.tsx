@@ -40,7 +40,7 @@ export function DataTable({ columns, rows, emptyText, pagination }: { columns: s
     <div>
       <Table>
         <Table.ScrollContainer>
-          <Table.Content className="min-w-[600px]">
+          <Table.Content className="mobile-stack min-w-[600px]">
             <Table.Header>
               {columns.map((col) => (
                 <Table.Column key={col} className="whitespace-nowrap">{col}</Table.Column>

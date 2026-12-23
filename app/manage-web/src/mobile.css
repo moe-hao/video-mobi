@@ -1,0 +1,383 @@
+/* 移动端（< 768px）专用样式 */
+
+@media (max-width: 767px) {
+  /* 带 mobile-stack 的表格在移动端将每行渲染成卡片 */
+  .table-root:has(table.mobile-stack) .table__scroll-container {
+    overflow-x: visible;
+  }
+
+  table.mobile-stack {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    border-spacing: 0;
+  }
+
+  table.mobile-stack thead {
+    display: none;
+  }
+
+  table.mobile-stack tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  table.mobile-stack tr.table__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 0.3125rem 0.75rem;
+    height: auto;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    background-color: #fff;
+  }
+
+  table.mobile-stack tr.table__row:last-child {
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  /* 三列对齐排列，字段内容不折行；放不下的字段由脚本标记为整行展示 */
+  table.mobile-stack .table__cell {
+    display: flex;
+    align-items: baseline;
+    gap: 0.1875rem;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    color: #374151;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    text-align: left;
+    white-space: nowrap !important;
+    overflow: hidden;
+  }
+
+  table.mobile-stack .table__cell.is-wide {
+    grid-column: 1 / -1;
+    overflow: visible;
+  }
+
+  table.mobile-stack .table__cell::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: #9ca3af;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+
+  /* 主信息列（如 编号 / 域名 / 基本信息）省略标题，作为主值展示 */
+  table.mobile-stack .table__cell:is([role="rowheader"], th) {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #111827;
+  }
+
+  table.mobile-stack .table__cell:is([role="rowheader"], th):not(.is-wide) {
+    grid-column: span 2;
+  }
+
+  table.mobile-stack .table__cell:is([role="rowheader"], th)::before {
+    display: none;
+  }
+
+  /* 操作列独占一行，标签在左、按钮在右 */
+  table.mobile-stack .table__cell:has(button) {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #f3f4f6;
+    overflow: visible;
+  }
+
+  table.mobile-stack .table__cell:has(button) button {
+    height: 1.375rem;
+    min-height: 1.375rem;
+    padding-inline: 0.5rem;
+    font-size: 0.6875rem;
+  }
+
+  table.mobile-stack .table__cell img {
+    max-height: 2.5rem;
+    width: auto;
+  }
+
+  table.mobile-stack .table__cell[data-label=""]::before {
+    display: none;
+  }
+
+  table.mobile-stack .table__cell[colspan] {
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0;
+    text-align: center;
+  }
+
+  /* 筛选区：手机上两列紧凑排列，减少纵向占用 */
+  [data-enter-search] {
+    margin-bottom: 0.75rem !important;
+  }
+
+  [data-enter-search] > div {
+    gap: 0.375rem !important;
+  }
+
+  [data-enter-search] :where(.w-full.sm\:w-72) {
+    flex: 1 1 calc(50% - 1rem);
+    width: auto !important;
+    min-width: 0;
+    max-width: none;
+  }
+
+  /* 输入框、下拉、日期等控件统一高度，视觉保持一致 */
+  [data-enter-search] .input {
+    height: 2.25rem;
+    padding-block: 0;
+    padding-inline: 0.625rem;
+    border-radius: 0.5rem;
+  }
+
+  [data-enter-search] .select__trigger,
+  [data-enter-search] .combo-box__trigger,
+  [data-enter-search] .autocomplete__trigger {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    align-items: center;
+    padding-block: 0;
+    padding-inline: 0.625rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  [data-enter-search] .date-input-group {
+    height: 2.25rem;
+    padding-inline: 0.25rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  [data-enter-search] .date-input-group__input {
+    height: 100%;
+    padding-block: 0;
+    padding-inline: 0.375rem;
+    font-size: 0.8125rem;
+    align-items: center;
+  }
+
+  [data-enter-search] .date-input-group__segment {
+    padding-inline: 0.25rem;
+  }
+
+  [data-enter-search] .date-input-group__suffix {
+    margin-inline-end: 0.25rem;
+  }
+
+  [data-enter-search] .date-range-picker__trigger {
+    padding: 0.25rem;
+    font-size: 0.75rem;
+  }
+
+  /* 日期范围需要完整一行 */
+  [data-enter-search] .mobile-full {
+    flex: 1 1 100%;
+    width: 100% !important;
+    max-width: 100%;
+  }
+
+  [data-enter-search] button:not(.mobile-full *) {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  /* 下拉弹层在手机上更紧凑 */
+  .select__popover .popover__dialog,
+  .combo-box__popover .popover__dialog,
+  .autocomplete__popover {
+    padding: 0.25rem;
+  }
+
+  .select__popover .list-box,
+  .combo-box__popover .list-box,
+  .autocomplete__popover .list-box {
+    max-height: 55dvh;
+    overflow-y: auto;
+  }
+
+  .select__popover .list-box-item,
+  .combo-box__popover .list-box-item,
+  .autocomplete__popover .list-box-item {
+    padding-block: 0.375rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  /* 日期选择弹层在手机上适配屏幕 */
+  .date-range-picker__popover,
+  .date-picker__popover {
+    max-width: calc(100vw - 1rem);
+    max-height: 70dvh;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .range-calendar,
+  .calendar {
+    max-width: 100%;
+  }
+
+  .range-calendar__header,
+  .calendar__header {
+    padding-bottom: 0.5rem;
+  }
+
+  .range-calendar__cell-button,
+  .calendar__cell-button {
+    font-size: 0.75rem;
+  }
+
+  .range-calendar__heading,
+  .calendar__heading {
+    font-size: 0.8125rem;
+  }
+
+  /* 手机上把分页（总数、页码）移到列表上方 */
+  .page-content > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page-content > div > .table-pagination {
+    order: 1;
+    margin-top: 0 !important;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-content > div > :has(table) {
+    order: 2;
+  }
+
+  /* 分页条在手机上更紧凑，作为列表顶部工具栏 */
+  .table-pagination {
+    font-size: 0.75rem;
+    background: #f9fafb;
+    border: 1px solid #f0f0f0;
+    border-radius: 0.625rem;
+    padding: 0.375rem 0.5rem;
+  }
+
+  .table-pagination .pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.375rem;
+  }
+
+  .table-pagination .pagination__summary {
+    align-self: stretch;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .table-pagination .pagination__content {
+    align-self: stretch;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.0625rem;
+  }
+
+  .table-pagination .pagination__content::-webkit-scrollbar {
+    display: none;
+  }
+
+  .table-pagination button,
+  .table-pagination .pagination__link {
+    height: 1.625rem;
+    min-width: 1.625rem;
+    width: auto;
+    padding-inline: 0.375rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  /* 每页条数下拉：紧凑胶囊样式 */
+  .table-pagination .select {
+    width: 3.5rem;
+    flex-shrink: 0;
+  }
+
+  .table-pagination .select__trigger {
+    height: 1.5rem;
+    max-height: 1.5rem;
+    min-height: 1.5rem;
+    width: 100%;
+    align-items: center;
+    padding-block: 0;
+    padding-inline: 0.5rem 0.25rem;
+    justify-content: space-between;
+    gap: 0.125rem;
+    border-radius: 9999px;
+    background: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    color: #374151;
+    overflow: hidden;
+  }
+
+  .table-pagination .select__value {
+    flex: 1;
+    padding-inline-end: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .table-pagination .select__indicator {
+    inset-block: auto;
+    inset-inline-end: 0.375rem;
+    color: #6b7280;
+  }
+
+  .table-pagination .select__trigger svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+
+@media (max-width: 639px) {
+  /* 防止 iOS 聚焦输入框时自动放大页面 */
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  .modal__dialog,
+  .drawer__dialog {
+    padding: 1rem;
+  }
+
+  .pagination__summary,
+  .pagination__content {
+    flex-wrap: wrap;
+  }
+}

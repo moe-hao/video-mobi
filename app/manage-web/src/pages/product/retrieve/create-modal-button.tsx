@@ -36,7 +36,7 @@ export default function CreateModalButton({ onSuccess }: { onSuccess?: () => voi
       <Button variant="primary" size="sm" onClick={() => setIsOpen(true)}>新建配置</Button>
       <Drawer.Backdrop isDismissable={false}>
         <Drawer.Content placement="right">
-          <Drawer.Dialog aria-label="新建挽留配置" className="w-[600px]">
+          <Drawer.Dialog aria-label="新建挽留配置" className="w-full max-w-full sm:w-[600px] sm:max-w-[85vw]">
             <Drawer.CloseTrigger />
             <Drawer.Header className="p-2">
               <Drawer.Heading>新建挽留配置</Drawer.Heading>

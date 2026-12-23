@@ -39,7 +39,7 @@ export default function CreateModalButton({ onSuccess }: { onSuccess?: () => voi
       <Button variant="primary" size="sm" onClick={() => setIsOpen(true)}>新建支付组</Button>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container size="lg">
-          <Modal.Dialog aria-label="新建支付组" className="gray-100 min-w-[650px]">
+          <Modal.Dialog aria-label="新建支付组" className="gray-100 sm:min-w-[650px]">
             <Modal.CloseTrigger />
             <Modal.Header className="p-2">
               <Modal.Heading>新建支付组</Modal.Heading>

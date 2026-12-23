@@ -59,13 +59,13 @@ export default function EditModalButton({ item, onSuccess }: { item: CollectionF
       }}>编辑</Link>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container size="lg">
-          <Modal.Dialog aria-label="编辑推荐" className="gray-100 min-w-[600px]">
+          <Modal.Dialog aria-label="编辑推荐" className="gray-100 sm:min-w-[600px]">
             <Modal.CloseTrigger />
             <Modal.Header className="p-2">
               <Modal.Heading>编辑推荐 - ID: {episodeFeatureItemState.id}</Modal.Heading>
             </Modal.Header>
             <Modal.Body className="flex flex-col gap-4 p-2">
-              <div className="flex flex-row gap-4">
+              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
                 <label className="h-48 w-36 rounded-md flex items-center justify-center transition-colors shrink-0 relative group overflow-hidden">
                   {episodeFeatureItemState.cover ? (
                     <img

@@ -17,7 +17,7 @@ export default function DateRange({ onChange }: { onChange: (startTime: string, 
 
   return (
     <DateRangePicker aria-label="date-range" onChange={handleOnChange} value={value}>
-      <DateField.Group variant="secondary" className="w-72">
+      <DateField.Group variant="secondary" className="w-full sm:w-72">
         <DateField.InputContainer>
           <DateField.Input slot="start">
             {(segment) => <DateField.Segment segment={segment} />}

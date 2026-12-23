@@ -62,10 +62,10 @@ export default function PaymentOption() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-semibold text-gray-700">支付选项</div>
       </div>
-      <div className="flex items-center gap-4 mb-4" data-enter-search>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Input
-            className="w-72"
+            className="w-full sm:w-72"
             aria-label="搜索"
             variant="secondary"
             placeholder="搜索ID/名称"
@@ -85,7 +85,7 @@ export default function PaymentOption() {
         )}
       <Table>
         <Table.ScrollContainer>
-          <Table.Content aria-label="payment-option" className="w-max min-w-full">
+          <Table.Content aria-label="payment-option" className="mobile-stack w-max min-w-full">
             <Table.Header>
               <Table.Column className="whitespace-nowrap">ID</Table.Column>
               <Table.Column className="whitespace-nowrap" isRowHeader>选项名称</Table.Column>

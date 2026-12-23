@@ -35,13 +35,13 @@ export default function CreateModalButton({ onSuccess }: { onSuccess?: () => voi
       <Button variant="primary" size="sm" onClick={() => setIsOpen(true)}><Plus />添加剧集</Button>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container size="lg">
-          <Modal.Dialog aria-label="编辑剧集" className="gray-100 min-w-[600px]">
+          <Modal.Dialog aria-label="编辑剧集" className="gray-100 sm:min-w-[600px]">
             <Modal.CloseTrigger />
             <Modal.Header className="p-2">
               <Modal.Heading>添加新剧</Modal.Heading>
             </Modal.Header>
             <Modal.Body className="flex flex-col gap-4 p-2">
-              <div className="flex flex-row gap-4">
+              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
                 <OperateImage cover={collectionAddReq.cover} setCover={(cover) => setCollectionAddReq({ ...collectionAddReq, cover })} />
                 <div className="flex flex-col gap-3 flex-1">
                   <div className="flex flex-row items-center gap-2">
@@ -52,7 +52,7 @@ export default function CreateModalButton({ onSuccess }: { onSuccess?: () => voi
                     <Label className="w-10 shrink-0 text-right">译名</Label>
                     <Input variant="secondary" className="w-full" value={collectionAddReq.name} onChange={(e) => setCollectionAddReq({ ...collectionAddReq, name: e.target.value })} />
                   </div>
-                  <div className="flex flex-row items-center gap-2">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2">
                     <div className="flex flex-row items-center gap-2 flex-1">
                       <Label className="w-10 shrink-0 text-right">语言</Label>
                       <LanguageSelect className="w-full" language={collectionAddReq.languageCode} onChange={(value) => setCollectionAddReq({ ...collectionAddReq, languageCode: value })} />
@@ -68,7 +68,7 @@ export default function CreateModalButton({ onSuccess }: { onSuccess?: () => voi
                   </div>
                 </div>
               </div>
-              <div className="flex flex-row gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
                 <div className="flex flex-row items-center gap-4 flex-1">
                   <Label className="w-14 shrink-0" >总集数</Label>
                   <Input variant="secondary" className="w-full" onChange={(e) => setCollectionAddReq({ ...collectionAddReq, episodes: Number(e.target.value) })} />

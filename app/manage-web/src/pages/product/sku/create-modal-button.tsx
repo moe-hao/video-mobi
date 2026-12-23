@@ -52,7 +52,7 @@ export default function CreateModalButton({ onSuccess }: { onSuccess?: () => voi
       <Button variant="primary" size="sm" onClick={() => setIsOpen(true)}>新建商品</Button>
       <Drawer.Backdrop isDismissable={false}>
         <Drawer.Content placement="right">
-          <Drawer.Dialog aria-label="新建商品" className="w-[600px]">
+          <Drawer.Dialog aria-label="新建商品" className="w-full max-w-full sm:w-[600px] sm:max-w-[85vw]">
             <Drawer.CloseTrigger />
             <Drawer.Header className="p-2">
               <Drawer.Heading>新建商品</Drawer.Heading>
@@ -62,7 +62,7 @@ export default function CreateModalButton({ onSuccess }: { onSuccess?: () => voi
                 <Label className="w-18 shrink-0 text-right">产品域名</Label>
                 <ProductSelect className="flex-1" value={skuAddReq.productId} onChange={(productId) => setSkuAddReq({ ...skuAddReq, productId })} />
               </div>
-              <div className="flex flex-row items-center gap-2">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-2">
                 <div className="flex flex-row items-center gap-4 flex-1">
                   <Label className="w-18  shrink-0 text-right">设置货币</Label>
                   <Input variant="secondary" className="flex-1" placeholder="输入货币" value={skuAddReq.currency} onChange={(e) => setSkuAddReq({ ...skuAddReq, currency: e.target.value })} />
@@ -84,7 +84,7 @@ export default function CreateModalButton({ onSuccess }: { onSuccess?: () => voi
                 <Label className="w-18 shrink-0 text-right">支付选项</Label>
                 <PaymentOptionSelect className="flex-1" value={skuAddReq.paymentOptionId} onChange={(paymentOptionId: number) => setSkuAddReq({ ...skuAddReq, paymentOptionId })} />
               </div>
-              <div className="flex flex-row items-center gap-2">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-2">
                 <div className="flex flex-row items-center gap-4 flex-1">
                   <Label className="w-18  shrink-0 text-right">商品类型</Label>
                   <SkuTypeSelect className="flex-1" value={skuAddReq.skuType} onChange={(value) => setSkuAddReq({ ...skuAddReq, skuType: value as SkuType })} />

@@ -62,7 +62,7 @@ export default function EditModalButton({ sku, onSuccess }: { sku: SkuManageList
       <Link className="no-underline hover:underline text-accent mr-2" onClick={() => setIsOpen(true)}>编辑</Link>
       <Drawer.Backdrop isDismissable={false}>
         <Drawer.Content placement="right">
-          <Drawer.Dialog aria-label="编辑商品" className="w-[600px]">
+          <Drawer.Dialog aria-label="编辑商品" className="w-full max-w-full sm:w-[600px] sm:max-w-[85vw]">
             <Drawer.CloseTrigger />
             <Drawer.Header className="p-2">
               <Drawer.Heading>编辑商品: [{sku.id}] {sku.bizId}</Drawer.Heading>
@@ -72,7 +72,7 @@ export default function EditModalButton({ sku, onSuccess }: { sku: SkuManageList
                 <Label className="w-18 shrink-0 text-right">产品域名</Label>
                 <ProductSelect className="flex-1" value={skuEditReq.productId} onChange={(productId) => setSkuEditReq({ ...skuEditReq, productId })} />
               </div>
-              <div className="flex flex-row items-center gap-2">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-2">
                 <div className="flex flex-row items-center gap-4 flex-1">
                   <Label className="w-18  shrink-0 text-right">设置货币</Label>
                   <Input variant="secondary" className="flex-1" placeholder="输入货币" value={skuEditReq.currency} onChange={(e) => setSkuEditReq({ ...skuEditReq, currency: e.target.value })} />
@@ -94,7 +94,7 @@ export default function EditModalButton({ sku, onSuccess }: { sku: SkuManageList
                 <Label className="w-18 shrink-0 text-right">支付选项</Label>
                 <PaymentOptionSelect className="flex-1" value={skuEditReq.paymentOptionId || ""} onChange={(paymentOptionId: number) => setSkuEditReq({ ...skuEditReq, paymentOptionId })} />
               </div>
-              <div className="flex flex-row items-center gap-2">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-2">
                 <div className="flex flex-row items-center gap-4 flex-1">
                   <Label className="w-18  shrink-0 text-right">商品类型</Label>
                   <SkuTypeSelect className="flex-1" value={skuEditReq.skuType} onChange={(value) => setSkuEditReq({ ...skuEditReq, skuType: value as SkuType })} />

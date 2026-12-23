@@ -59,7 +59,7 @@ export default function EpisodeVideo() {
       <div className="flex items-center justify-between mb-5">
         <div className="text-lg font-bold">剧集详情: [ {videoListPage.collectionBizId || ''} ] {videoListPage.collectionName || ''}</div>
       </div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4">
         <ConfigUnlockButton collectionId={collectionId} />
         <UploadButton
           collectionBizId={videoListPage.collectionBizId || ''}
@@ -90,7 +90,7 @@ export default function EpisodeVideo() {
       </div>
       <Table>
         <Table.ScrollContainer>
-          <Table.Content aria-label="collection-video" className="min-w-[600px]">
+          <Table.Content aria-label="collection-video" className="mobile-stack min-w-[600px]">
             <Table.Header>
               <Table.Column>ID</Table.Column>
               <Table.Column isRowHeader>集数</Table.Column>

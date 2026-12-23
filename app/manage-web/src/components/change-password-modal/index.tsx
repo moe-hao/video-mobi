@@ -27,7 +27,7 @@ export default function ChangePasswordModal({ isOpen, onOpenChange }: ChangePass
     <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container size="lg">
-          <Modal.Dialog aria-label="修改密码" className="gray-100 min-w-[600px]">
+          <Modal.Dialog aria-label="修改密码" className="gray-100 sm:min-w-[600px]">
             <Modal.CloseTrigger />
             <Modal.Header>
               <Modal.Heading>修改密码</Modal.Heading>

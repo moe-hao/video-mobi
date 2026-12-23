@@ -42,7 +42,7 @@ export default function EditModalButton({ item, onSuccess }: { item: RetrieveOpt
       <Link className="no-underline hover:underline text-accent mr-2" onClick={() => setIsOpen(true)}>编辑</Link>
       <Drawer.Backdrop isDismissable={false}>
         <Drawer.Content placement="right">
-          <Drawer.Dialog aria-label="编辑挽留配置" className="w-[600px]">
+          <Drawer.Dialog aria-label="编辑挽留配置" className="w-full max-w-full sm:w-[600px] sm:max-w-[85vw]">
             <Drawer.CloseTrigger />
             <Drawer.Header className="p-2">
               <Drawer.Heading>编辑挽留配置</Drawer.Heading>

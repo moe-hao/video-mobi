@@ -9,7 +9,7 @@ interface SingleDatePickerProps {
   clearable?: boolean;
 }
 
-export default function SingleDatePicker({ className = "w-72", value, onChange, clearable = true }: SingleDatePickerProps) {
+export default function SingleDatePicker({ className = "w-full sm:w-72", value, onChange, clearable = true }: SingleDatePickerProps) {
   const handleGroupClick = (state?: { setOpen: (isOpen: boolean) => void }) => (e: MouseEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("button")) return;
     state?.setOpen(true);
