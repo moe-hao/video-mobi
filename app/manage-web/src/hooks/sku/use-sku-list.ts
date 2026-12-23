@@ -1,13 +1,12 @@
 import type { SkuAddReq, SkuManageListResp, SkuDeleteReq, SkuManageListReq, SkuEditReq } from "@lib/common/dto/sku.schema";
-import http from "@lib/common/utils/http/manage";
-import { convertURLSearchParams } from "@lib/common/utils/param";
+import { request, searchParams } from "@app/manage-web/utils/request";
 import { useCallback } from "react";
 import { useQuery } from "@app/manage-web/utils/swr";
 
 const EMPTY: SkuManageListResp = {} as SkuManageListResp;
 
 export function useSkuList(req: SkuManageListReq | null) {
-  const key = req ? `/api/sku/list?${convertURLSearchParams(req)}` : null;
+  const key = req ? `/api/sku/list?${searchParams(req)}` : null;
   const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
@@ -21,7 +20,7 @@ export function useAddSku(): {
   fetchAddSku: (req: SkuAddReq) => Promise<void>,
 } {
   const fetchAddSku = useCallback(async (req: SkuAddReq) => {
-    await http.post("/api/sku/add", req);
+    await request("/api/sku/add", { method: 'POST', body: req });
   }, []);
 
   return {
@@ -33,7 +32,7 @@ export function useEditSku(): {
   fetchEditSku: (req: SkuEditReq) => Promise<void>,
 } {
   const fetchEditSku = useCallback(async (req: SkuEditReq) => {
-    await http.post("/api/sku/edit", req);
+    await request("/api/sku/edit", { method: 'POST', body: req });
   }, []);
 
   return {
@@ -45,7 +44,7 @@ export function useDeleteSku(): {
   fetchDeleteSku: (req: SkuDeleteReq) => Promise<void>,
 } {
   const fetchDeleteSku = useCallback(async (req: SkuDeleteReq) => {
-    await http.post("/api/sku/delete", req);
+    await request("/api/sku/delete", { method: 'POST', body: req });
   }, []);
 
   return {

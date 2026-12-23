@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { AdminInfoResp, AdminLoginResp } from "@lib/common/dto/admin.schema";
-import http from "@lib/common/utils/http/manage";
+import { request } from "@app/manage-web/utils/request";
 
 const TokenKey = 'token';
 const UserKey = 'user';
@@ -44,7 +44,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: readStoredUser(),
 
   fetchUserInfo: async () => {
-    const resp = await http.get<AdminInfoResp>(`/api/auth/info`) as unknown as ApiResult<AdminInfoResp>;
+    const resp = await request<AdminInfoResp>(`/api/auth/info`) as unknown as ApiResult<AdminInfoResp>;
     if (resp.code !== 0 || !resp.data?.username) {
       throw new Error(resp.message || '获取用户信息失败');
     }
@@ -53,7 +53,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   login: async (username: string, password: string) => {
-    const resp = await http.post<AdminLoginResp>(`/api/auth/login`, { username, password }) as unknown as ApiResult<AdminLoginResp>;
+    const resp = await request<AdminLoginResp>(`/api/auth/login`, { method: 'POST', body: { username, password } }) as unknown as ApiResult<AdminLoginResp>;
     const token = resp.data?.token;
     if (resp.code !== 0 || !token) {
       throw new Error(resp.message || '登录失败');
@@ -63,7 +63,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async () => {
-    await http.post(`/api/auth/logout`);
+    await request(`/api/auth/logout`, { method: 'POST' });
     localStorage.removeItem(TokenKey);
     localStorage.removeItem(UserKey);
     set({ token: null, user: null });

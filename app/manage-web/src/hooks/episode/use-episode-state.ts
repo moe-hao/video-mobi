@@ -1,13 +1,12 @@
 import type { CollectionAddReq, CollectionEditReq, CollectionPublishReq, CollectionTableListReq, CollectionTableListResp } from "@lib/common/dto/collection.schema";
-import { convertURLSearchParams } from "@lib/common/utils/param";
-import http from "@lib/common/utils/http/manage";
+import { request, searchParams } from "@app/manage-web/utils/request";
 import { useCallback } from "react";
 import { useQuery } from "@app/manage-web/utils/swr";
 
 const EMPTY: CollectionTableListResp = {} as CollectionTableListResp;
 
 export function useEpisodeState(req: CollectionTableListReq | null) {
-  const key = req ? `/api/collection/list?${convertURLSearchParams(req)}` : null;
+  const key = req ? `/api/collection/list?${searchParams(req)}` : null;
   const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
@@ -22,7 +21,7 @@ export function useCreateEpisodeState(): {
 } {
 
   const fetchEpisodeAdd = useCallback(async (state: CollectionAddReq) => {
-    await http.post(`/api/collection/add`, state);
+    await request(`/api/collection/add`, { method: 'POST', body: state });
   }, []);
 
   return {
@@ -35,7 +34,7 @@ export function useEditEpisodeState(): {
 } {
 
   const fetchEpisodeEdit = useCallback(async (state: CollectionEditReq) => {
-    await http.post(`/api/collection/edit`, state);
+    await request(`/api/collection/edit`, { method: 'POST', body: state });
   }, []);
 
   return {
@@ -49,7 +48,7 @@ export function useDeleteEpisodeState(): {
 } {
 
   const fetchEpisodeDelete = useCallback(async (id: number) => {
-    await http.post(`/api/collection/delete`, { id });
+    await request(`/api/collection/delete`, { method: 'POST', body: { id } });
   }, []);
 
   return {
@@ -61,7 +60,7 @@ export function useChangePublishState(): {
   fetchEpisodeChangePublish: (req: CollectionPublishReq) => Promise<void>;
 } {
   const fetchEpisodeChangePublish = useCallback(async (req: CollectionPublishReq) => {
-    await http.post(`/api/collection/update_publish_status`, req);
+    await request(`/api/collection/update_publish_status`, { method: 'POST', body: req });
   }, []);
 
   return {

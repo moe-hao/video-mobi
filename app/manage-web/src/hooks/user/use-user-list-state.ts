@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import type { ManageUserStatusReq, ManageUserStatusResp, UserListResp } from "@lib/common/dto/user.schema";
-import http from "@lib/common/utils/http/manage";
+import { request } from "@app/manage-web/utils/request";
 import { useQuery } from "@app/manage-web/utils/swr";
 
 const EMPTY: UserListResp = {} as UserListResp;
@@ -39,7 +39,7 @@ export function useUpdateUserStatus(): {
   fetchUpdateUserStatus: (req: ManageUserStatusReq) => Promise<ManageUserStatusResp>;
 } {
   const fetchUpdateUserStatus = useCallback(async (req: ManageUserStatusReq) => {
-    const resp = await http.post<ManageUserStatusResp>('/api/user/update_status', req);
+    const resp = await request<ManageUserStatusResp>('/api/user/update_status', { method: 'POST', body: req });
     return resp.data;
   }, []);
 

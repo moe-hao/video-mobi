@@ -1,13 +1,12 @@
 import { useCallback } from "react";
 import type { RetrieveOptionAddReq, RetrieveOptionEditReq, RetrieveOptionListReq, RetrieveOptionListResp } from "@lib/common/dto/retrieve-option.schema";
-import { convertURLSearchParams } from "@lib/common/utils/param";
-import http from "@lib/common/utils/http/manage";
+import { request, searchParams } from "@app/manage-web/utils/request";
 import { useQuery } from "@app/manage-web/utils/swr";
 
 const EMPTY: RetrieveOptionListResp = {} as RetrieveOptionListResp;
 
 export function useRetrieveOptionTable(req: RetrieveOptionListReq | null) {
-  const key = req ? `/api/member_retrieve/list?${convertURLSearchParams(req)}` : null;
+  const key = req ? `/api/member_retrieve/list?${searchParams(req)}` : null;
   const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
@@ -21,7 +20,7 @@ export function useAddRetrieveOption(): {
   fetchAddRetrieveOption: (req: RetrieveOptionAddReq) => Promise<void>;
 } {
   const fetchAddRetrieveOption = useCallback(async (req: RetrieveOptionAddReq) => {
-    await http.post("/api/member_retrieve/add", req);
+    await request("/api/member_retrieve/add", { method: 'POST', body: req });
   }, []);
 
   return {
@@ -33,7 +32,7 @@ export function useEditRetrieveOption(): {
   fetchEditRetrieveOption: (req: RetrieveOptionEditReq) => Promise<void>;
 } {
   const fetchEditRetrieveOption = useCallback(async (req: RetrieveOptionEditReq) => {
-    await http.post("/api/member_retrieve/edit", req);
+    await request("/api/member_retrieve/edit", { method: 'POST', body: req });
   }, []);
 
   return {
@@ -45,7 +44,7 @@ export function useDeleteRetrieveOption(): {
   fetchDeleteRetrieveOption: (id: number) => Promise<void>;
 } {
   const fetchDeleteRetrieveOption = useCallback(async (id: number) => {
-    await http.post("/api/member_retrieve/delete", { id });
+    await request("/api/member_retrieve/delete", { method: 'POST', body: { id } });
   }, []);
 
   return {

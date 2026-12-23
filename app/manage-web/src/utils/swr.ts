@@ -1,8 +1,8 @@
 import useSWR from "swr";
-import http from "@lib/common/utils/http/manage";
+import { request } from "@app/manage-web/utils/request";
 
 export async function swrFetcher<T>(url: string): Promise<T> {
-  const resp = await http.get<T>(url);
+  const resp = await request<T>(url);
   return resp.data;
 }
 

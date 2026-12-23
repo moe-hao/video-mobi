@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import axios from "axios";
 import type { VideoUploadPrepareResp } from "@lib/common/dto/video.schema";
-import http from "@lib/common/utils/http/manage";
+import { request } from "@app/manage-web/utils/request";
 
 export interface UploadFileItem {
   name: string;
@@ -16,10 +16,10 @@ async function uploadFileWithProgress(
   collectionBizId: string,
   onProgress: (percent: number) => void
 ): Promise<void> {
-  const prepareResult = await http.post<VideoUploadPrepareResp>('/api/collection_video/upload_prepare', {
+  const prepareResult = await request<VideoUploadPrepareResp>('/api/collection_video/upload_prepare', { method: 'POST', body: {
     collectionBizId,
     fileName: file.name,
-  });
+  } });
   const { vid, uploadUrl } = prepareResult.data;
 
   // 直传 TOS：进度条即真实上传进度（不走业务服务的 token 与拦截器）
@@ -33,11 +33,11 @@ async function uploadFileWithProgress(
     },
   });
 
-  await http.post('/api/collection_video/upload_confirm', {
+  await request('/api/collection_video/upload_confirm', { method: 'POST', body: {
     collectionBizId,
     fileName: file.name,
     vid,
-  });
+  } });
 }
 
 export function useVideoUpload(collectionBizId: string) {

@@ -1,9 +1,9 @@
 import { useCallback } from "react";
-import http from "@lib/common/utils/http/manage";
+import { request } from "@app/manage-web/utils/request";
 
 export function useSubscriptionCancel() {
   const cancelSubscription = useCallback(async (subscriptionId: number) => {
-    await http.post('/api/subscription/cancel', { subscriptionId });
+    await request('/api/subscription/cancel', { method: 'POST', body: { subscriptionId } });
   }, []);
 
   return { cancelSubscription };

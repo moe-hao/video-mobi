@@ -1,5 +1,5 @@
 import type { ManageUserDetailResp, ManageUserWatchHistoryResp, ManageUserCoinHistoryResp, ManageUserHistoryReq } from "@lib/common/dto/user.schema";
-import { convertURLSearchParams } from "@lib/common/utils/param";
+import { searchParams } from "@app/manage-web/utils/request";
 import { useQuery } from "@app/manage-web/utils/swr";
 
 const EMPTY_DETAIL: ManageUserDetailResp = {} as ManageUserDetailResp;
@@ -18,7 +18,7 @@ export function useUserDetail(userId: number | null) {
 }
 
 export function useUserWatchHistory(req: ManageUserHistoryReq | null) {
-  const key = req ? `/api/user/watch_history?${convertURLSearchParams(req)}` : null;
+  const key = req ? `/api/user/watch_history?${searchParams(req)}` : null;
   const { data, loading, refresh } = useQuery(key, EMPTY_WATCH);
 
   return {
@@ -29,7 +29,7 @@ export function useUserWatchHistory(req: ManageUserHistoryReq | null) {
 }
 
 export function useUserCoinHistory(req: ManageUserHistoryReq | null) {
-  const key = req ? `/api/user/coin_history?${convertURLSearchParams(req)}` : null;
+  const key = req ? `/api/user/coin_history?${searchParams(req)}` : null;
   const { data, loading, refresh } = useQuery(key, EMPTY_COIN);
 
   return {

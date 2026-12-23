@@ -1,7 +1,6 @@
 import { useCallback } from "react";
 import type { PaymentOptionAddReq, PaymentOptionContentItem, PaymentOptionDeleteReq, PaymentOptionEditReq, PaymentOptionListReq, PaymentOptionListResp, PaymentOptionListRespItem } from "@lib/common/dto/payment-option.schema";
-import { convertURLSearchParams } from "@lib/common/utils/param";
-import http from "@lib/common/utils/http/manage";
+import { request, searchParams } from "@app/manage-web/utils/request";
 import { useQuery } from "@app/manage-web/utils/swr";
 
 const EMPTY_LIST: PaymentOptionListResp = {} as PaymentOptionListResp;
@@ -9,7 +8,7 @@ const EMPTY_ITEMS: PaymentOptionContentItem[] = [];
 const EMPTY_NORMAL_LIST: PaymentOptionListRespItem[] = [];
 
 export function usePaymentOptionList(req: PaymentOptionListReq | null) {
-  const key = req ? `/api/payment_option/list?${convertURLSearchParams(req)}` : null;
+  const key = req ? `/api/payment_option/list?${searchParams(req)}` : null;
   const { data, loading, refresh } = useQuery(key, EMPTY_LIST);
 
   return {
@@ -23,7 +22,7 @@ export function useAddPaymentOption(): {
   fetchAddPaymentOption: (req: PaymentOptionAddReq) => Promise<void>;
 } {
   const fetchAddPaymentOption = useCallback(async (req: PaymentOptionAddReq) => {
-    await http.post('/api/payment_option/add', req);
+    await request('/api/payment_option/add', { method: 'POST', body: req });
   }, []);
 
   return {
@@ -35,7 +34,7 @@ export function useEditPaymentOption(): {
   fetchEditPaymentOption: (req: PaymentOptionEditReq) => Promise<void>;
 } {
   const fetchEditPaymentOption = useCallback(async (req: PaymentOptionEditReq) => {
-    await http.post('/api/payment_option/edit', req);
+    await request('/api/payment_option/edit', { method: 'POST', body: req });
   }, []);
 
   return {
@@ -47,7 +46,7 @@ export function useDeletePaymentOption(): {
   fetchDeletePaymentOption: (req: PaymentOptionDeleteReq) => Promise<void>;
 } {
   const fetchDeletePaymentOption = useCallback(async (req: PaymentOptionDeleteReq) => {
-    await http.post('/api/payment_option/delete', req);
+    await request('/api/payment_option/delete', { method: 'POST', body: req });
   }, []);
 
   return {

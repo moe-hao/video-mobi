@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router";
 import { useEffect } from "react";
 import { useAuthStore } from "@app/manage-web/stores/auth-store";
-import http from "@lib/common/utils/http/manage";
+import { request } from "@app/manage-web/utils/request";
 
 export const useAuth = () => useAuthStore((state) => state.user);
 
@@ -47,10 +47,10 @@ export function useChangePassword(): {
   fetchChangePassword: (oldPassword: string, newPassword: string) => Promise<void>;
 } {
   const fetchChangePassword = async (oldPassword: string, newPassword: string) => {
-    await http.post(`/api/auth/change_password`, {
+    await request(`/api/auth/change_password`, { method: 'POST', body: {
       oldPassword,
       newPassword,
-    });
+    } });
   }
   return { fetchChangePassword };
 }
