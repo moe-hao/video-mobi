@@ -1,21 +1,16 @@
-import { useCallback, useState } from "react";
 import type { AdReportDailySummaryReq, AdReportDailySummaryResp } from "@lib/common/dto/ad-report-daily.schema";
 import { convertURLSearchParams } from "@lib/common/utils/param";
-import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useAdReportDailySummaryState(): {
-  adReportDailySummaryState: AdReportDailySummaryResp;
-  fetchAdReportDailySummary: (req: AdReportDailySummaryReq) => Promise<AdReportDailySummaryResp>;
-} {
-  const [adReportDailySummaryState, setAdReportDailySummaryState] = useState<AdReportDailySummaryResp>({} as AdReportDailySummaryResp);
-  const fetchAdReportDailySummary = useCallback(async (req: AdReportDailySummaryReq) => {
-    const resp = await http.get<AdReportDailySummaryResp>(`/api/report/daily_summary?${convertURLSearchParams(req)}`);
-    setAdReportDailySummaryState(resp.data);
-    return resp.data;
-  }, []);
+const EMPTY: AdReportDailySummaryResp = {} as AdReportDailySummaryResp;
+
+export function useAdReportDailySummaryState(req: AdReportDailySummaryReq | null) {
+  const key = req ? `/api/report/daily_summary?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    adReportDailySummaryState,
-    fetchAdReportDailySummary,
-  }
+    adReportDailySummaryState: data,
+    loading,
+    refresh,
+  };
 }

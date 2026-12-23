@@ -1,5 +1,5 @@
-import { Button, Input, Label, Link, Modal, Spinner } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { Button, Input, Label, Modal, Spinner } from "@heroui/react";
+import { useCallback, useEffect, useState } from "react";
 import { Reorder } from "framer-motion";
 import type { PaymentOptionEditReq, PaymentOptionContentItem, PaymentOptionListRespItem } from "@lib/common/dto/payment-option.schema";
 import { useEditPaymentOption, usePaymentOptionItems } from "@app/manage-web/hooks/product";
@@ -16,26 +16,29 @@ export default function EditModalButton({ item, onSuccess }: { item: PaymentOpti
   const [editReq, setEditReq] = useState<EditReqState>({} as EditReqState);
   const toast = useToast();
   const { fetchEditPaymentOption } = useEditPaymentOption();
-  const { fetchPaymentOptionItems } = usePaymentOptionItems();
+  const { paymentOptionItems, loading: itemsLoading } = usePaymentOptionItems(isOpen ? item.id : null);
 
   useEffect(() => {
-    if (isOpen) {
-      fetchPaymentOptionItems(item.id).then((items) => {
-        setEditReq({
-          id: item.id,
-          name: item.name,
-          content: items.map(toReorderItem),
-        });
+    if (isOpen && !itemsLoading) {
+      setEditReq({
+        id: item.id,
+        name: item.name,
+        content: paymentOptionItems.map(toReorderItem),
       });
     }
-  }, [isOpen, item]);
+  }, [isOpen, itemsLoading, item, paymentOptionItems]);
 
-  const updateItem = (index: number, field: keyof PaymentOptionContentItem, value: string) => {
-    const newContent = editReq.content.map((c, i) => i === index ? { ...c, [field]: value } : c);
-    setEditReq({ ...editReq, content: newContent });
-  };
+  const handleOpenChange = useCallback((open: boolean) => {
+    setIsOpen(open);
+  }, []);
+  const updateItem = useCallback((index: number, field: keyof PaymentOptionContentItem, value: string) => {
+    setEditReq((prev) => ({
+      ...prev,
+      content: prev.content.map((c, i) => i === index ? { ...c, [field]: value } : c),
+    }));
+  }, []);
 
-  const handleEdit = async () => {
+  const handleEdit = useCallback(async () => {
     setLoading(true);
     try {
       await fetchEditPaymentOption({ ...editReq, content: editReq.content.map(toContentItem) });
@@ -47,11 +50,11 @@ export default function EditModalButton({ item, onSuccess }: { item: PaymentOpti
     } finally {
       setLoading(false);
     }
-  };
+  }, [editReq, fetchEditPaymentOption, onSuccess, toast]);
 
   return (
-    <Modal isOpen={isOpen} onOpenChange={(open) => setIsOpen(open)}>
-      <Link className="no-underline hover:underline text-accent mr-2" onClick={() => setIsOpen(true)}>编辑</Link>
+    <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
+      <Button variant="ghost" size="sm" className="h-auto min-h-0 px-0 mr-2 text-sm font-normal text-accent hover:bg-transparent hover:underline">编辑</Button>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container size="lg">
           <Modal.Dialog aria-label="编辑支付组" className="gray-100 sm:min-w-[650px]">

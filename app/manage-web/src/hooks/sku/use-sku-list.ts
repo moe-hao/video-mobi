@@ -1,48 +1,44 @@
 import type { SkuAddReq, SkuManageListResp, SkuDeleteReq, SkuManageListReq, SkuEditReq } from "@lib/common/dto/sku.schema";
 import http from "@lib/common/utils/http/manage";
 import { convertURLSearchParams } from "@lib/common/utils/param";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useSkuList(): {
-  skuManageListResp: SkuManageListResp,
-  fetchSkuList: (req: SkuManageListReq) => Promise<SkuManageListResp>,
-} {
-  const [skuManageListResp, setSkuManageListResp] = useState<SkuManageListResp>({} as SkuManageListResp);
+const EMPTY: SkuManageListResp = {} as SkuManageListResp;
 
-  const fetchSkuList = async (req: SkuManageListReq) => {
-    const resp = await http.get<SkuManageListResp>(`/api/sku/list?${convertURLSearchParams(req)}`);
-    setSkuManageListResp(resp.data);
-    return resp.data;
-  }
+export function useSkuList(req: SkuManageListReq | null) {
+  const key = req ? `/api/sku/list?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    skuManageListResp,
-    fetchSkuList,
-  }
+    skuManageListResp: data,
+    loading,
+    refresh,
+  };
 }
 
 export function useAddSku(): {
   fetchAddSku: (req: SkuAddReq) => Promise<void>,
 } {
-  const fetchAddSku = async (req: SkuAddReq) => {
+  const fetchAddSku = useCallback(async (req: SkuAddReq) => {
     await http.post("/api/sku/add", req);
-  }
+  }, []);
 
   return {
     fetchAddSku,
-  }
+  };
 }
 
 export function useEditSku(): {
   fetchEditSku: (req: SkuEditReq) => Promise<void>,
 } {
-  const fetchEditSku = async (req: SkuEditReq) => {
+  const fetchEditSku = useCallback(async (req: SkuEditReq) => {
     await http.post("/api/sku/edit", req);
-  }
+  }, []);
 
   return {
     fetchEditSku,
-  }
+  };
 }
 
 export function useDeleteSku(): {
@@ -54,5 +50,5 @@ export function useDeleteSku(): {
 
   return {
     fetchDeleteSku,
-  }
+  };
 }

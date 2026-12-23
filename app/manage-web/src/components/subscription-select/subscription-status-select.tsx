@@ -1,8 +1,9 @@
+import { memo } from "react";
 import SubscriptionStatusPoint from "@app/manage-web/pages/payment/subscription/subscription-status";
 import { Autocomplete, Label, Description, ListBox, EmptyState } from "@heroui/react";
 import { SubscriptionStatusList, SubscriptionStatusName, type SubscriptionStatus } from "@lib/common/consts/subscription";
 
-export default function SubscriptionStatusSelect({ className, value, onChange }: { className?: string, value: SubscriptionStatus | "", onChange: (status: SubscriptionStatus | '') => void }) {
+function SubscriptionStatusSelect({ className, value, onChange }: { className?: string, value: SubscriptionStatus | "", onChange: (status: SubscriptionStatus | '') => void }) {
   return (
     <Autocomplete
       aria-label="选择订阅状态"
@@ -33,3 +34,5 @@ export default function SubscriptionStatusSelect({ className, value, onChange }:
     </Autocomplete>
   )
 }
+
+export default memo(SubscriptionStatusSelect);

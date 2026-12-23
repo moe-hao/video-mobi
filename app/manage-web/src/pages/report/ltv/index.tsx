@@ -1,5 +1,5 @@
 import { Button, Spinner, Table } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useLtvListState } from "@app/manage-web/hooks/report/use-ltv-list-state";
 import TablePagination from "@app/manage-web/components/pagination/pagination";
 import type { LtvReportListReq } from "@lib/common/dto/ltv-report.schema";
@@ -21,8 +21,6 @@ const calcRoi = (income: string, spend: string) => {
 const defaultDateRange: DateRangeValue | null = null;
 
 export default function LtvReport() {
-  const { ltvListState, fetchLtvList } = useLtvListState();
-  const [loading, setLoading] = useState(false);
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [req, setReq] = useState<LtvReportListReq>({
     page: 1,
@@ -33,44 +31,48 @@ export default function LtvReport() {
     paymentChannel: '',
     paymentType: '',
   });
-
-  useEffect(() => {
-    setLoading(true);
-    fetchLtvList(req).finally(() => setLoading(false));
-  }, []);
+  const [queryReq, setQueryReq] = useState<LtvReportListReq>(req);
+  const { ltvListState, loading, refresh } = useLtvListState(queryReq);
 
   const formatTimestamp = (ts: number) => {
     const d = new Date(ts * 1000);
     return formatDate(d);
   };
 
-  const handleDateRangeChange = (value: DateRangeValue | null) => {
+  const handleDateRangeChange = useCallback((value: DateRangeValue | null) => {
     if (!value) {
-      setReq({
-        ...req,
+      setReq((prev) => ({
+        ...prev,
         startDateBegin: '',
         startDateEnd: '',
-      });
+      }));
       return;
     }
-    setReq({
-      ...req,
+    setReq((prev) => ({
+      ...prev,
       startDateBegin: formatTimestamp(value.start),
       startDateEnd: formatTimestamp(value.end),
-    });
-  };
+    }));
+  }, []);
 
-  const handleSearch = async (params: LtvReportListReq) => {
+  const handleSearch = useCallback((params: LtvReportListReq) => {
     setReq(params);
-    setLoading(true);
-    try {
-      await fetchLtvList(params);
-    } finally {
-      setLoading(false);
+    if (JSON.stringify(params) === JSON.stringify(queryReq)) {
+      refresh();
+    } else {
+      setQueryReq(params);
     }
-  };
+  }, [queryReq, refresh]);
 
-  useEnterSearch(() => handleSearch({ ...req, page: 1 }));
+  useEnterSearch(useCallback(() => handleSearch({ ...req, page: 1 }), [handleSearch, req]));
+
+  const handleProductIdsChange = useCallback((productIds: number[]) => {
+    setSelectedProductIds(productIds);
+    setReq((prev) => ({ ...prev, productIds: productIds.join(',') }));
+  }, []);
+
+  const handlePageChange = useCallback((page: number) => handleSearch({ ...queryReq, page }), [handleSearch, queryReq]);
+  const handleSizeChange = useCallback((size: number) => handleSearch({ ...queryReq, size }), [handleSearch, queryReq]);
 
   return (
     <div>
@@ -87,10 +89,7 @@ export default function LtvReport() {
           <ProductMultipleSelect
             className="w-full sm:w-72"
             value={selectedProductIds}
-            onChange={(productIds) => {
-              setSelectedProductIds(productIds);
-              setReq({ ...req, productIds: productIds.join(',') });
-            }}
+            onChange={handleProductIdsChange}
           />
           <SubscriptionChannelSelect
             className="w-full sm:w-72"
@@ -167,12 +166,12 @@ export default function LtvReport() {
         </Table>
       </div>
       <TablePagination
-        page={req.page || 1}
-        size={req.size || 20}
+        page={queryReq.page || 1}
+        size={queryReq.size || 20}
         total={ltvListState.total || 0}
         sizeOptions={[20, 50, 100]}
-        onPageChange={(page) => handleSearch({ ...req, page })}
-        onSizeChange={(size) => handleSearch({ ...req, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
     </div>
   );

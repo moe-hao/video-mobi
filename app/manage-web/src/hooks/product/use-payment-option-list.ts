@@ -1,23 +1,21 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { PaymentOptionAddReq, PaymentOptionContentItem, PaymentOptionDeleteReq, PaymentOptionEditReq, PaymentOptionListReq, PaymentOptionListResp, PaymentOptionListRespItem } from "@lib/common/dto/payment-option.schema";
 import { convertURLSearchParams } from "@lib/common/utils/param";
 import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function usePaymentOptionList(): {
-  paymentOptionListState: PaymentOptionListResp;
-  fetchPaymentOptionList: (req: PaymentOptionListReq) => Promise<PaymentOptionListResp>;
-} {
-  const [paymentOptionListState, setPaymentOptionListState] = useState<PaymentOptionListResp>({} as PaymentOptionListResp);
+const EMPTY_LIST: PaymentOptionListResp = {} as PaymentOptionListResp;
+const EMPTY_ITEMS: PaymentOptionContentItem[] = [];
+const EMPTY_NORMAL_LIST: PaymentOptionListRespItem[] = [];
 
-  const fetchPaymentOptionList = useCallback(async (req: PaymentOptionListReq) => {
-    const resp = await http.get<PaymentOptionListResp>(`/api/payment_option/list?${convertURLSearchParams(req)}`);
-    setPaymentOptionListState(resp.data);
-    return resp.data;
-  }, []);
+export function usePaymentOptionList(req: PaymentOptionListReq | null) {
+  const key = req ? `/api/payment_option/list?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY_LIST);
 
   return {
-    paymentOptionListState,
-    fetchPaymentOptionList,
+    paymentOptionListState: data,
+    loading,
+    refresh,
   };
 }
 
@@ -57,33 +55,23 @@ export function useDeletePaymentOption(): {
   };
 }
 
-export function usePaymentOptionItems(): {
-  fetchPaymentOptionItems: (paymentOptionId: number) => Promise<PaymentOptionContentItem[]>;
-} {
-  const fetchPaymentOptionItems = useCallback(async (paymentOptionId: number) => {
-    const resp = await http.get<PaymentOptionContentItem[]>(`/api/payment_option/items?paymentOptionId=${paymentOptionId}`);
-    return resp.data;
-  }, []);
+export function usePaymentOptionItems(paymentOptionId: number | null) {
+  const key = paymentOptionId ? `/api/payment_option/items?paymentOptionId=${paymentOptionId}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY_ITEMS);
 
   return {
-    fetchPaymentOptionItems,
+    paymentOptionItems: data,
+    loading,
+    refresh,
   };
 }
 
-export function useNormalPaymentOptionList(): {
-  normalPaymentOptionList: PaymentOptionListRespItem[];
-  fetchNormalPaymentOptionList: () => Promise<PaymentOptionListRespItem[]>;
-} {
-  const [normalPaymentOptionList, setNormalPaymentOptionList] = useState<PaymentOptionListRespItem[]>([]);
-
-  const fetchNormalPaymentOptionList = useCallback(async () => {
-    const resp = await http.get<PaymentOptionListRespItem[]>('/api/payment_option/normal_option_list');
-    setNormalPaymentOptionList(resp.data);
-    return resp.data;
-  }, []);
+export function useNormalPaymentOptionList() {
+  const { data, loading, refresh } = useQuery('/api/payment_option/normal_option_list', EMPTY_NORMAL_LIST);
 
   return {
-    normalPaymentOptionList,
-    fetchNormalPaymentOptionList,
+    normalPaymentOptionList: data,
+    loading,
+    refresh,
   };
 }

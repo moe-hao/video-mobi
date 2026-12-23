@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { Autocomplete, Label, Description, ListBox, EmptyState } from "@heroui/react";
 import { CollectionType, CollectionTypeList, CollectionTypeName } from "@lib/common/consts/collection";
 
-export default function CollectionTypeSelect({ className, collectionType, onChange }: { className?: string; collectionType: CollectionType | ''; onChange: (value: CollectionType) => void }) {
+function CollectionTypeSelect({ className, collectionType, onChange }: { className?: string; collectionType: CollectionType | ''; onChange: (value: CollectionType) => void }) {
   return (
     <Autocomplete
       aria-label="选择类型"
@@ -32,3 +33,5 @@ export default function CollectionTypeSelect({ className, collectionType, onChan
     </Autocomplete>
   )
 }
+
+export default memo(CollectionTypeSelect);

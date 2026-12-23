@@ -1,21 +1,15 @@
-import { useCallback, useState } from "react";
-import type { DisputeOrderReq, DisputeOrderResp } from "@lib/common/dto/order.schema";
-import { convertURLSearchParams } from "@lib/common/utils/param";
-import http from "@lib/common/utils/http/manage";
+import type { DisputeOrderResp } from "@lib/common/dto/order.schema";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useDisputeOrderState(): {
-  disputeOrderState: DisputeOrderResp;
-  fetchDisputeOrderInfo: (req: DisputeOrderReq) => Promise<DisputeOrderResp>;
-} {
-  const [disputeOrderState, setDisputeOrderState] = useState<DisputeOrderResp>({} as DisputeOrderResp);
-  const fetchDisputeOrderInfo = useCallback(async (req: DisputeOrderReq) => {
-    const resp = await http.get<DisputeOrderResp>(`/api/order/dispute_order?${convertURLSearchParams(req)}`);
-    setDisputeOrderState(resp.data);
-    return resp.data;
-  }, []);
+const EMPTY: DisputeOrderResp = {} as DisputeOrderResp;
+
+export function useDisputeOrderState(search: string | null) {
+  const key = search ? `/api/order/dispute_order?search=${encodeURIComponent(search)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    disputeOrderState,
-    fetchDisputeOrderInfo,
-  }
+    disputeOrderState: data,
+    loading,
+    refresh,
+  };
 }

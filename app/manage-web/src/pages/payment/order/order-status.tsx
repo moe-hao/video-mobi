@@ -1,6 +1,7 @@
+import { memo } from "react";
 import { OrderStatus } from "@lib/common/consts/order";
 
-export default function OrderStatusPoint({ orderStatus, orderStatusName }: { orderStatus: OrderStatus, orderStatusName: string }) {
+function OrderStatusPoint({ orderStatus, orderStatusName }: { orderStatus: OrderStatus, orderStatusName: string }) {
   switch (orderStatus) {
     case OrderStatus.Created:
       return (
@@ -48,3 +49,5 @@ export default function OrderStatusPoint({ orderStatus, orderStatusName }: { ord
       return orderStatusName;
   }
 }
+
+export default memo(OrderStatusPoint);

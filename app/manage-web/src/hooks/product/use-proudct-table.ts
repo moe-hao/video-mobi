@@ -1,23 +1,19 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { ProductAddReq, ProductEditReq, ProductListReq, ProductListResp } from "@lib/common/dto/product.schema";
 import { convertURLSearchParams } from "@lib/common/utils/param";
 import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useProductTable(): {
-  productTableState: ProductListResp;
-  fetchProductTable: (req: ProductListReq) => Promise<ProductListResp>;
-} {
-  const [productTableState, setProductTableState] = useState<ProductListResp>({} as ProductListResp);
+const EMPTY: ProductListResp = {} as ProductListResp;
 
-  const fetchProductTable = useCallback(async (req: ProductListReq) => {
-    const resp = await http.get<ProductListResp>(`/api/product/list?${convertURLSearchParams(req)}`);
-    setProductTableState(resp.data);
-    return resp.data;
-  }, []);
+export function useProductTable(req: ProductListReq | null) {
+  const key = req ? `/api/product/list?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    productTableState,
-    fetchProductTable,
+    productTableState: data,
+    loading,
+    refresh,
   };
 }
 

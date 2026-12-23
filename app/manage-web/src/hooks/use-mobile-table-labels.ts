@@ -18,7 +18,7 @@ export function useMobileTableLabels() {
 
         table.querySelectorAll<HTMLTableRowElement>("tbody tr").forEach((row) => {
           const cells = Array.from(
-            new Set(row.querySelectorAll<HTMLTableCellElement>(":scope > td, :scope > th, :scope > .table__cell"))
+            new Set(Array.from(row.querySelectorAll<HTMLTableCellElement>(":scope > td, :scope > th, :scope > .table__cell")))
           );
           cells.forEach((cell, index) => {
             const label = cell.colSpan > 1 ? "" : headers[index] ?? "";

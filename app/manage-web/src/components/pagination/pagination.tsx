@@ -1,5 +1,5 @@
 import { ListBox, Pagination, Select } from "@heroui/react";
-import { useMemo } from "react";
+import { memo, useCallback, useMemo } from "react";
 
 interface TablePaginationProps {
   page: number;
@@ -10,7 +10,7 @@ interface TablePaginationProps {
   onSizeChange?: (size: number) => void;
 }
 
-export default function TablePagination({ page, size, total, sizeOptions = [], onPageChange, onSizeChange }: TablePaginationProps) {
+export default memo(function TablePagination({ page, size, total, sizeOptions = [], onPageChange, onSizeChange }: TablePaginationProps) {
   const totalPages = Math.ceil(total / size);
 
   const availableSizes = useMemo(() => {
@@ -18,29 +18,34 @@ export default function TablePagination({ page, size, total, sizeOptions = [], o
     return Array.from(merged).sort((a, b) => a - b);
   }, [size, sizeOptions]);
 
-  const getPageNumbers = useMemo(() => {
-    return (): (number | string)[] => {
-      const pages: (number | string)[] = [];
-      const start = Math.max(1, page - 3);
-      const end = Math.min(totalPages, page + 3);
+  const pageNumbers = useMemo(() => {
+    const pages: (number | string)[] = [];
+    const start = Math.max(1, page - 3);
+    const end = Math.min(totalPages, page + 3);
 
-      if (start > 1) {
-        pages.push(1);
-        if (start > 2) pages.push('...');
-      }
+    if (start > 1) {
+      pages.push(1);
+      if (start > 2) pages.push('...');
+    }
 
-      for (let i = start; i <= end; i++) {
-        pages.push(i);
-      }
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
 
-      if (end < totalPages) {
-        if (end < totalPages - 1) pages.push('...');
-        pages.push(totalPages);
-      }
+    if (end < totalPages) {
+      if (end < totalPages - 1) pages.push('...');
+      pages.push(totalPages);
+    }
 
-      return pages;
-    };
+    return pages;
   }, [page, totalPages]);
+
+  const handleSizeChange = useCallback((value: unknown) => {
+    onSizeChange?.(Number(value));
+  }, [onSizeChange]);
+
+  const handlePrev = useCallback(() => onPageChange?.(page - 1), [onPageChange, page]);
+  const handleNext = useCallback(() => onPageChange?.(page + 1), [onPageChange, page]);
 
   return (
     <div className="mt-1 table-pagination">
@@ -56,7 +61,7 @@ export default function TablePagination({ page, size, total, sizeOptions = [], o
               key={size.toString()}
               className="text-sm"
               defaultValue={size.toString()}
-              onChange={(value) => onSizeChange?.(Number(value))}
+              onChange={handleSizeChange}
             >
               <Select.Trigger>
                 <Select.Value />
@@ -77,37 +82,31 @@ export default function TablePagination({ page, size, total, sizeOptions = [], o
           <Pagination.Content>
             {page > 1 && (
               <Pagination.Item>
-                <Pagination.Previous
-                  onPress={() => onPageChange?.(page - 1)}
-                >
+                <Pagination.Previous onPress={handlePrev}>
                   <Pagination.PreviousIcon />
                   <span className="hidden sm:inline">上一页</span>
                 </Pagination.Previous>
               </Pagination.Item>
             )}
-            {
-              getPageNumbers().map((p, index) => (
-                p === '...' ? (
-                  <Pagination.Item key={`ellipsis-${index}`}>
-                    <Pagination.Ellipsis />
-                  </Pagination.Item>
-                ) : (
-                  <Pagination.Item key={p}>
-                    <Pagination.Link
-                      isActive={p === page}
-                      onPress={() => onPageChange?.(p as number)}
-                    >
-                      {p}
-                    </Pagination.Link>
-                  </Pagination.Item>
-                )
-              ))
-            }
+            {pageNumbers.map((p, index) => (
+              p === '...' ? (
+                <Pagination.Item key={`ellipsis-${index}`}>
+                  <Pagination.Ellipsis />
+                </Pagination.Item>
+              ) : (
+                <Pagination.Item key={p}>
+                  <Pagination.Link
+                    isActive={p === page}
+                    onPress={() => onPageChange?.(p as number)}
+                  >
+                    {p}
+                  </Pagination.Link>
+                </Pagination.Item>
+              )
+            ))}
             {page < totalPages && (
               <Pagination.Item>
-                <Pagination.Next
-                  onPress={() => onPageChange?.(page + 1)}
-                >
+                <Pagination.Next onPress={handleNext}>
                   <span className="hidden sm:inline">下一页</span>
                   <Pagination.NextIcon />
                 </Pagination.Next>
@@ -118,4 +117,4 @@ export default function TablePagination({ page, size, total, sizeOptions = [], o
       </Pagination>
     </div>
   );
-}
+});

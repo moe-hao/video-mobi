@@ -1,13 +1,8 @@
 import { Autocomplete, Description, EmptyState, Label, ListBox, SearchField } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { useEpisodeState } from "@app/manage-web/hooks/episode";
 import type { CollectionTableListRespItem } from "@lib/common/dto/collection.schema";
 import type { Language } from "@lib/common/consts/region";
-
-type SearchEpisode = {
-  search: string;
-  languageCode?: string;
-}
 
 interface EpisodeSearchSelectProps {
   value: CollectionTableListRespItem;
@@ -16,56 +11,47 @@ interface EpisodeSearchSelectProps {
   isDisabled?: boolean;
 }
 
-export function EpisodeSearchSelect({ value, onChange, languageCode, isDisabled }: EpisodeSearchSelectProps) {
-  const [searchEpisode, setSearchEpisode] = useState<SearchEpisode>({
-    search: "",
-    languageCode: languageCode,
-  });
+function EpisodeSearchSelectComponent({ value, onChange, languageCode, isDisabled }: EpisodeSearchSelectProps) {
+  const [search, setSearch] = useState("");
 
-  const { episodeListState, fetchEpisodeList } = useEpisodeState();
-
-  useEffect(() => {
+  const req = useMemo(() => {
     if (!languageCode || isDisabled) {
-      return;
+      return null;
     }
-    fetchEpisodeList({
-      search: "",
-      page: 1,
-      size: 30,
-      type: '',
-      publishStatus: '',
-      language: languageCode as Language,
-    });
-  }, [languageCode, isDisabled]);
-
-  const handleSearchEpisode = async (search: string) => {
-    if (!languageCode || isDisabled) return;
-    setSearchEpisode(prev => ({ ...prev, search, languageCode }));
-    await fetchEpisodeList({
+    return {
       search,
       page: 1,
       size: 30,
       type: '',
       publishStatus: '',
       language: languageCode as Language,
-    });
-  };
+    };
+  }, [languageCode, isDisabled, search]);
+
+  const { episodeListState } = useEpisodeState(req);
+
+  const handleSearchEpisode = useCallback((val: string) => {
+    if (!languageCode || isDisabled) return;
+    setSearch(val);
+  }, [languageCode, isDisabled]);
+
+  const handleChange = useCallback((id: number | string | null) => {
+    if (!id) {
+      onChange({} as CollectionTableListRespItem);
+      return;
+    }
+    const selected = episodeListState.list?.find(item => item.id === id);
+    if (selected) {
+      onChange(selected);
+    }
+  }, [episodeListState.list, onChange]);
 
   return (
     <>
       <Autocomplete className="w-full min-w-0" placeholder={isDisabled ? "请选择语言" : "搜索剧集"} variant="secondary" aria-label="搜索剧集" allowsEmptyCollection
         isDisabled={isDisabled}
         value={value.id ?? ""}
-        onChange={(id) => {
-          if (!id) {
-            onChange({} as CollectionTableListRespItem);
-            return;
-          }
-          const selected = episodeListState.list?.find(item => item.id === id);
-          if (selected) {
-            onChange(selected);
-          }
-        }}
+        onChange={handleChange}
       >
         <Autocomplete.Trigger>
           <Autocomplete.Value className="truncate">{value.name && `${value.name} - ${value.sourceName}`}</Autocomplete.Value>
@@ -74,8 +60,8 @@ export function EpisodeSearchSelect({ value, onChange, languageCode, isDisabled 
         </Autocomplete.Trigger>
         <Autocomplete.Popover>
           <Autocomplete.Filter
-            inputValue={searchEpisode.search}
-            onInputChange={(val) => handleSearchEpisode(val)}
+            inputValue={search}
+            onInputChange={handleSearchEpisode}
           >
             <SearchField className="sticky top-0 z-10" name="search" variant="secondary" aria-label="搜索剧集">
               <SearchField.Group>
@@ -105,3 +91,6 @@ export function EpisodeSearchSelect({ value, onChange, languageCode, isDisabled 
     </>
   )
 }
+
+const EpisodeSearchSelect = memo(EpisodeSearchSelectComponent);
+export { EpisodeSearchSelect };

@@ -1,54 +1,72 @@
 import { Button, Input, Spinner } from "@heroui/react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useDisputeOrderState } from "@app/manage-web/hooks/payment/use-dispute-order-state";
-import type { DisputeOrderReq } from "@lib/common/dto/order.schema";
+import type { ManageUserHistoryReq } from "@lib/common/dto/user.schema";
 import { SkuType } from "@lib/common/consts/sku";
 import { useUserDetail, useUserWatchHistory, useUserCoinHistory } from "@app/manage-web/hooks/user/use-user-detail";
-import type { ManageUserHistoryReq } from "@lib/common/dto/user.schema";
 import { SectionTitle, InfoField, TabButton, DataTable } from "./components";
 import { COIN_COMM_LABEL, ORDER_STATUS_LABEL, PAYMENT_TYPE_LABEL } from "./constants";
 
 const PAGE_SIZE = 20;
 
 export default function Dispute() {
-  const { disputeOrderState, fetchDisputeOrderInfo } = useDisputeOrderState();
-  const { userDetailState, fetchUserDetail } = useUserDetail();
-  const { watchHistoryState, fetchWatchHistory } = useUserWatchHistory();
-  const { coinHistoryState, fetchCoinHistory } = useUserCoinHistory();
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [showResult, setShowResult] = useState(false);
+  const [submittedSearch, setSubmittedSearch] = useState('');
   const [activeTab, setActiveTab] = useState<'watch' | 'coin'>('watch');
-  const [userId, setUserId] = useState<number>(0);
+  const [watchPage, setWatchPage] = useState(1);
+  const [coinPage, setCoinPage] = useState(1);
 
-  const handleSearch = async () => {
+  const { disputeOrderState, loading: disputeLoading, refresh: refreshDispute } = useDisputeOrderState(submittedSearch || null);
+
+  const detailUserId = submittedSearch && disputeOrderState.userId ? disputeOrderState.userId : null;
+  const { userDetailState, loading: userDetailLoading, refresh: refreshUserDetail } = useUserDetail(detailUserId);
+
+  const watchHistoryReq = useMemo<ManageUserHistoryReq | null>(
+    () => (detailUserId ? { userId: detailUserId, page: watchPage, size: PAGE_SIZE } : null),
+    [detailUserId, watchPage],
+  );
+  const coinHistoryReq = useMemo<ManageUserHistoryReq | null>(
+    () => (detailUserId ? { userId: detailUserId, page: coinPage, size: PAGE_SIZE } : null),
+    [detailUserId, coinPage],
+  );
+  const { watchHistoryState } = useUserWatchHistory(watchHistoryReq);
+  const { coinHistoryState } = useUserCoinHistory(coinHistoryReq);
+
+  const loading = disputeLoading || (detailUserId !== null && userDetailState.id !== detailUserId);
+  const detailLoading = detailUserId !== null && userDetailLoading && userDetailState.id !== detailUserId;
+
+  const handleSearch = useCallback(() => {
     if (!search) return;
-    setLoading(true);
-    setShowResult(false);
-    try {
-      const order = await fetchDisputeOrderInfo({ search } as DisputeOrderReq);
-      if (order.userId) {
-        setUserId(order.userId);
-        const req: ManageUserHistoryReq = { userId: order.userId, page: 1, size: PAGE_SIZE };
-        await Promise.all([
-          fetchUserDetail(order.userId),
-          fetchWatchHistory(req),
-          fetchCoinHistory(req),
-        ]);
-      }
-      setShowResult(true);
-    } finally {
-      setLoading(false);
+    setWatchPage(1);
+    setCoinPage(1);
+    setActiveTab('watch');
+    if (search === submittedSearch) {
+      refreshDispute();
+      refreshUserDetail();
+    } else {
+      setSubmittedSearch(search);
     }
-  };
+  }, [search, submittedSearch, refreshDispute, refreshUserDetail]);
 
-  const handleWatchPageChange = (page: number) => {
-    fetchWatchHistory({ userId, page, size: PAGE_SIZE });
-  };
+  const handleWatchPageChange = useCallback((page: number) => setWatchPage(page), []);
+  const handleCoinPageChange = useCallback((page: number) => setCoinPage(page), []);
+  const handleWatchTab = useCallback(() => setActiveTab('watch'), []);
+  const handleCoinTab = useCallback(() => setActiveTab('coin'), []);
+  const handleSearchInputChange = useCallback((value: string) => setSearch(value), []);
 
-  const handleCoinPageChange = (page: number) => {
-    fetchCoinHistory({ userId, page, size: PAGE_SIZE });
-  };
+  const watchPagination = useMemo(() => ({
+    page: watchHistoryState.page,
+    size: watchHistoryState.size,
+    total: watchHistoryState.total,
+    onPageChange: handleWatchPageChange,
+  }), [watchHistoryState.page, watchHistoryState.size, watchHistoryState.total, handleWatchPageChange]);
+
+  const coinPagination = useMemo(() => ({
+    page: coinHistoryState.page,
+    size: coinHistoryState.size,
+    total: coinHistoryState.total,
+    onPageChange: handleCoinPageChange,
+  }), [coinHistoryState.page, coinHistoryState.size, coinHistoryState.total, handleCoinPageChange]);
 
   return (
     <div>
@@ -63,7 +81,7 @@ export default function Dispute() {
           placeholder="Order No / Channel No"
           className="w-full sm:w-72"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => handleSearchInputChange(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
         />
         <Button variant="primary" size="sm" onClick={handleSearch}>Search</Button>
@@ -77,7 +95,7 @@ export default function Dispute() {
       )}
 
       {/* Results */}
-      {showResult && !loading && disputeOrderState.id && (
+      {submittedSearch && !loading && disputeOrderState.id && (
         <div className="space-y-6">
           {/* Order Info */}
           <section>
@@ -105,8 +123,8 @@ export default function Dispute() {
             <div className="bg-white border border-gray-200 rounded-lg p-4">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <InfoField label="Status" value={userDetailState.memberStatus} highlight={userDetailState.memberStatus === 'Active' ? 'green' : 'red'} />
-                <InfoField label="Expire Time" value={userDetailState.expireTime} />
-                <InfoField label="Coin Balance" value={userDetailState.coinNum} />
+                <InfoField label="Expire Time" value={detailLoading ? '--' : userDetailState.expireTime} />
+                <InfoField label="Coin Balance" value={detailLoading ? '--' : userDetailState.coinNum} />
               </div>
             </div>
           </section>
@@ -114,8 +132,8 @@ export default function Dispute() {
           {/* Tabs + History */}
           <section>
             <div className="flex gap-1 border-b border-gray-200 mb-4 overflow-x-auto">
-              <TabButton label="Watch History" active={activeTab === 'watch'} onClick={() => setActiveTab('watch')} />
-              <TabButton label="Coin History" active={activeTab === 'coin'} onClick={() => setActiveTab('coin')} />
+              <TabButton label="Watch History" active={activeTab === 'watch'} onClick={handleWatchTab} />
+              <TabButton label="Coin History" active={activeTab === 'coin'} onClick={handleCoinTab} />
             </div>
 
             {activeTab === 'watch' && (
@@ -130,7 +148,7 @@ export default function Dispute() {
                   item.isDeleted ? <span key="del" className="text-red-500">Deleted</span> : <span key="ok" className="text-green-600">Normal</span>,
                   item.updateTime,
                 ])}
-                pagination={{ page: watchHistoryState.page, size: watchHistoryState.size, total: watchHistoryState.total, onPageChange: handleWatchPageChange }}
+                pagination={watchPagination}
               />
             )}
 
@@ -147,7 +165,7 @@ export default function Dispute() {
                   item.epNum > 0 ? `Ep ${item.epNum}` : '--',
                   item.createTime,
                 ])}
-                pagination={{ page: coinHistoryState.page, size: coinHistoryState.size, total: coinHistoryState.total, onPageChange: handleCoinPageChange }}
+                pagination={coinPagination}
               />
             )}
           </section>

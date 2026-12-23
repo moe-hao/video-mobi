@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Autocomplete, Label, Description, ListBox, EmptyState } from "@heroui/react";
 import { PaymentChannel } from "@lib/common/consts/payment";
 
@@ -11,7 +12,7 @@ const ChannelName: Record<PaymentChannel, string> = {
     [PaymentChannel.UseePay]: 'useepay',
 };
 
-export default function SubscriptionChannelSelect({ className, value, onChange }: { className?: string, value: PaymentChannel | "", onChange: (channel: PaymentChannel | '') => void }) {
+function SubscriptionChannelSelect({ className, value, onChange }: { className?: string, value: PaymentChannel | "", onChange: (channel: PaymentChannel | '') => void }) {
     return (
         <Autocomplete
             aria-label="选择渠道"
@@ -42,3 +43,5 @@ export default function SubscriptionChannelSelect({ className, value, onChange }
         </Autocomplete>
     )
 }
+
+export default memo(SubscriptionChannelSelect);

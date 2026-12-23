@@ -1,21 +1,16 @@
-import { useCallback, useState } from "react";
 import type { SubscriptionRenewalReportListReq, SubscriptionRenewalReportListResp } from "@lib/common/dto/subscription-renewal-report.schema";
 import { convertURLSearchParams } from "@lib/common/utils/param";
-import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useSubscriptionRenewalListState(): {
-  subscriptionRenewalListState: SubscriptionRenewalReportListResp;
-  fetchSubscriptionRenewalList: (req: SubscriptionRenewalReportListReq) => Promise<SubscriptionRenewalReportListResp>;
-} {
-  const [subscriptionRenewalListState, setSubscriptionRenewalListState] = useState<SubscriptionRenewalReportListResp>({} as SubscriptionRenewalReportListResp);
-  const fetchSubscriptionRenewalList = useCallback(async (req: SubscriptionRenewalReportListReq) => {
-    const resp = await http.get<SubscriptionRenewalReportListResp>(`/api/report/subscription_renewal?${convertURLSearchParams(req)}`);
-    setSubscriptionRenewalListState(resp.data);
-    return resp.data;
-  }, []);
+const EMPTY: SubscriptionRenewalReportListResp = {} as SubscriptionRenewalReportListResp;
+
+export function useSubscriptionRenewalListState(req: SubscriptionRenewalReportListReq | null) {
+  const key = req ? `/api/report/subscription_renewal?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    subscriptionRenewalListState,
-    fetchSubscriptionRenewalList,
-  }
+    subscriptionRenewalListState: data,
+    loading,
+    refresh,
+  };
 }

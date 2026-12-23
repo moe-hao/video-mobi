@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { Autocomplete, Label, Description, ListBox, EmptyState } from "@heroui/react";
 import { OrderStatusName, OrderStatus, OrderStatusList } from "@lib/common/consts/order";
 import OrderStatusPoint from "@app/manage-web/pages/payment/order/order-status";
 
-export default function OrderStatusSelect({ className, value, onChange }: { className?: string, value: OrderStatus | "", onChange: (status: OrderStatus | '') => void }) {
+function OrderStatusSelect({ className, value, onChange }: { className?: string, value: OrderStatus | "", onChange: (status: OrderStatus | '') => void }) {
   return (
     <Autocomplete
       aria-label="选择订单状态"
@@ -33,3 +34,5 @@ export default function OrderStatusSelect({ className, value, onChange }: { clas
     </Autocomplete>
   )
 }
+
+export default memo(OrderStatusSelect);

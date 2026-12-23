@@ -1,11 +1,12 @@
 import { Table } from "@heroui/react";
+import { memo } from "react";
 import TablePagination from "@app/manage-web/components/pagination/pagination";
 
-export function SectionTitle({ children }: { children: React.ReactNode }) {
+export const SectionTitle = memo(function SectionTitle({ children }: { children: React.ReactNode }) {
   return <div className="text-sm font-semibold text-gray-700 mb-2">{children}</div>;
-}
+});
 
-export function InfoField({ label, value, highlight }: { label: string; value: React.ReactNode; highlight?: 'green' | 'red' }) {
+export const InfoField = memo(function InfoField({ label, value, highlight }: { label: string; value: React.ReactNode; highlight?: 'green' | 'red' }) {
   const colorClass = highlight === 'green' ? 'text-green-600' : highlight === 'red' ? 'text-red-500' : 'text-gray-800';
   return (
     <div>
@@ -13,9 +14,9 @@ export function InfoField({ label, value, highlight }: { label: string; value: R
       <div className={`text-sm font-medium ${colorClass}`}>{value ?? '--'}</div>
     </div>
   );
-}
+});
 
-export function TabButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+export const TabButton = memo(function TabButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
       className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
@@ -26,7 +27,7 @@ export function TabButton({ label, active, onClick }: { label: string; active: b
       {label}
     </button>
   );
-}
+});
 
 export interface DataTablePagination {
   page: number;
@@ -35,15 +36,15 @@ export interface DataTablePagination {
   onPageChange: (page: number) => void;
 }
 
-export function DataTable({ columns, rows, emptyText, pagination }: { columns: string[]; rows?: React.ReactNode[][]; emptyText: string; pagination?: DataTablePagination }) {
+export const DataTable = memo(function DataTable({ columns, rows, emptyText, pagination }: { columns: string[]; rows?: React.ReactNode[][]; emptyText: string; pagination?: DataTablePagination }) {
   return (
     <div>
       <Table>
         <Table.ScrollContainer>
           <Table.Content className="mobile-stack min-w-[600px]">
             <Table.Header>
-              {columns.map((col) => (
-                <Table.Column key={col} className="whitespace-nowrap">{col}</Table.Column>
+              {columns.map((col, index) => (
+                <Table.Column key={col} className="whitespace-nowrap" isRowHeader={index === 0}>{col}</Table.Column>
               ))}
             </Table.Header>
             <Table.Body>
@@ -74,4 +75,4 @@ export function DataTable({ columns, rows, emptyText, pagination }: { columns: s
       )}
     </div>
   );
-}
+});

@@ -1,9 +1,10 @@
+import { memo } from "react";
 import { Autocomplete, Label, Description, ListBox, EmptyState } from "@heroui/react";
 import { PaymentType, PaymentTypeName } from "@lib/common/consts/payment";
 
 const TypeList = Object.values(PaymentType);
 
-export default function PaymentTypeSelect({ className, value, onChange }: { className?: string, value: PaymentType | "", onChange: (type: PaymentType | '') => void }) {
+function PaymentTypeSelect({ className, value, onChange }: { className?: string, value: PaymentType | "", onChange: (type: PaymentType | '') => void }) {
     return (
         <Autocomplete
             aria-label="选择支付类型"
@@ -34,3 +35,5 @@ export default function PaymentTypeSelect({ className, value, onChange }: { clas
         </Autocomplete>
     )
 }
+
+export default memo(PaymentTypeSelect);

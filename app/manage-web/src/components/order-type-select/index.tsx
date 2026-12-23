@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { Autocomplete, Label, Description, ListBox, EmptyState } from "@heroui/react";
 import { SkuType, SkuTypeName } from "@lib/common/consts/sku";
 
-export default function OrderTypeSelect({ className, value, onChange }: { className?: string, value: SkuType | "", onChange: (status: SkuType | '') => void }) {
+function OrderTypeSelect({ className, value, onChange }: { className?: string, value: SkuType | "", onChange: (status: SkuType | '') => void }) {
   return (
     <Autocomplete
       aria-label="选择订单类型"
@@ -32,3 +33,5 @@ export default function OrderTypeSelect({ className, value, onChange }: { classN
     </Autocomplete>
   )
 }
+
+export default memo(OrderTypeSelect);

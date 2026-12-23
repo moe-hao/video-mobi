@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { Select, ListBox } from "@heroui/react";
 import { Language, LanguageName } from "@lib/common/consts/region";
 
-export default function LanguageSelect({ className, language, onChange }: { className?: string; language: Language; onChange: (value: Language) => void }) {
+function LanguageSelect({ className, language, onChange }: { className?: string; language: Language; onChange: (value: Language) => void }) {
   return (
     <Select
       aria-label="选择语言"
@@ -27,3 +28,5 @@ export default function LanguageSelect({ className, language, onChange }: { clas
     </Select>
   )
 }
+
+export default memo(LanguageSelect);

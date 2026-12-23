@@ -1,5 +1,5 @@
 import { Button, Input, Spinner, Table } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import SubscriptionStatusPoint from "./subscription-status";
 import UnsubscribeButton from "./unsubscribe-button";
 import { useSubscriptionCancel, useSubscriptionListState } from "@app/manage-web/hooks/payment";
@@ -15,12 +15,11 @@ import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 import { useToast } from "@app/manage-web/contexts/toast-context";
 
 export default function SubscriptionList() {
-  const { subscriptionListState, fetchSubscriptionTable } = useSubscriptionListState();
   const { cancelSubscription } = useSubscriptionCancel();
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const initialParams: SubscriptionListReq = {
+  const initialParams = useMemo<SubscriptionListReq>(() => ({
     page: Number(searchParams.get('page')) || 1,
     size: Number(searchParams.get('size')) || 20,
     status: searchParams.get('status') || '',
@@ -29,7 +28,7 @@ export default function SubscriptionList() {
     channel: searchParams.get('channel') || '',
     startDate: searchParams.get('startDate') || '',
     endDate: searchParams.get('endDate') || '',
-  };
+  }), []);
 
   const initDateRange: DateRangeValue | null =
     initialParams.startDate && initialParams.endDate
@@ -37,15 +36,11 @@ export default function SubscriptionList() {
       : null;
 
   const [subscriptionListReq, setSubscriptionListReq] = useState<SubscriptionListReq>(initialParams);
+  const [queryReq, setQueryReq] = useState<SubscriptionListReq>(initialParams);
   const [dateRange, setDateRange] = useState<DateRangeValue | null>(initDateRange);
-  const [loading, setLoading] = useState(false);
+  const { subscriptionListState, loading, refresh: refreshSubscriptionList } = useSubscriptionListState(queryReq);
 
-  useEffect(() => {
-    setLoading(true);
-    fetchSubscriptionTable(initialParams).finally(() => setLoading(false));
-  }, []);
-
-  const changeSearchParams = (req: SubscriptionListReq) => {
+  const changeSearchParams = useCallback((req: SubscriptionListReq) => {
     setSearchParams({
       page: req.page.toString(),
       size: req.size.toString(),
@@ -55,9 +50,9 @@ export default function SubscriptionList() {
       channel: req.channel.toString(),
       ...(req.startDate ? { startDate: req.startDate, endDate: req.endDate } : { startDate: "", endDate: "" }),
     });
-  }
+  }, [setSearchParams]);
 
-  const handleSearchSubscription = async (req: SubscriptionListReq) => {
+  const handleSearchSubscription = useCallback((req: SubscriptionListReq) => {
     const finalReq = {
       ...req,
       ...(dateRange
@@ -65,17 +60,16 @@ export default function SubscriptionList() {
         : { startDate: "", endDate: "" }),
     };
     changeSearchParams(finalReq);
-    setLoading(true);
-    try {
-      await fetchSubscriptionTable(finalReq);
-    } finally {
-      setLoading(false);
+    if (JSON.stringify(finalReq) === JSON.stringify(queryReq)) {
+      refreshSubscriptionList();
+    } else {
+      setQueryReq(finalReq);
     }
-  }
+  }, [changeSearchParams, dateRange, queryReq, refreshSubscriptionList]);
 
-  useEnterSearch(() => handleSearchSubscription(subscriptionListReq));
+  useEnterSearch(useCallback(() => handleSearchSubscription(subscriptionListReq), [handleSearchSubscription, subscriptionListReq]));
 
-  const handleCancelSubscription = async (id: number) => {
+  const handleCancelSubscription = useCallback(async (id: number) => {
     try {
       await cancelSubscription(id);
       toast.add({ title: "退订成功", variant: "success" });
@@ -83,7 +77,14 @@ export default function SubscriptionList() {
       toast.add({ title: "退订失败", description: e instanceof Error ? e.message : "未知错误", variant: "danger" });
       throw e;
     }
-  };
+  }, [cancelSubscription, toast]);
+
+  const handlePageChange = useCallback((page: number) => handleSearchSubscription({ ...queryReq, page }), [handleSearchSubscription, queryReq]);
+  const handleSizeChange = useCallback((size: number) => handleSearchSubscription({ ...queryReq, size }), [handleSearchSubscription, queryReq]);
+  const handleDateRangeChange = useCallback((range: DateRangeValue | null) => setDateRange(range), []);
+  const handleUnsubscribeSuccess = useCallback(async () => {
+    handleSearchSubscription(subscriptionListReq);
+  }, [handleSearchSubscription, subscriptionListReq]);
 
   return (
     <div>
@@ -110,7 +111,7 @@ export default function SubscriptionList() {
           />
           <SubscriptionStatusSelect className="w-full sm:w-72" value={subscriptionListReq.status as SubscriptionStatus} onChange={(status) => setSubscriptionListReq({ ...subscriptionListReq, status })} />
           <SubscriptionChannelSelect className="w-full sm:w-72" value={subscriptionListReq.channel as PaymentChannel} onChange={(channel) => setSubscriptionListReq({ ...subscriptionListReq, channel })} />
-          <DateRange className="w-full sm:w-72" defaultValue={initDateRange} onChange={setDateRange} />
+          <DateRange className="w-full sm:w-72" defaultValue={initDateRange} onChange={handleDateRangeChange} />
         </div>
         <Button variant="primary" size="sm" onClick={() => handleSearchSubscription(subscriptionListReq)}>查询</Button>
         <div className="flex-1"></div>
@@ -151,7 +152,7 @@ export default function SubscriptionList() {
                         <UnsubscribeButton
                           id={item.id}
                           onConfirm={handleCancelSubscription}
-                          onSuccess={() => handleSearchSubscription(subscriptionListReq)}
+                          onSuccess={handleUnsubscribeSuccess}
                         />
                       )}
 
@@ -164,12 +165,12 @@ export default function SubscriptionList() {
         </Table>
       </div>
       <TablePagination
-        page={subscriptionListState.page || 1}
-        size={subscriptionListState.size || 10}
+        page={queryReq.page || 1}
+        size={queryReq.size || 20}
         total={subscriptionListState.total || 0}
         sizeOptions={[20, 30, 50, 100]}
-        onPageChange={(page) => handleSearchSubscription({ ...subscriptionListReq, page })}
-        onSizeChange={(size) => handleSearchSubscription({ ...subscriptionListReq, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
     </div>
   )

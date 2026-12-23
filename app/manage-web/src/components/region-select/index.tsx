@@ -1,8 +1,8 @@
 import { Autocomplete, Label, Description, SearchField, ListBox, EmptyState, useFilter } from "@heroui/react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Region, RegionName } from "@lib/common/consts/region";
 
-export default function RegionSelect({ className, value, onChange }: { className?: string, value: Region | "", onChange: (region: Region | "") => void }) {
+function RegionSelect({ className, value, onChange }: { className?: string, value: Region | "", onChange: (region: Region | "") => void }) {
   const [searchValue, setSearchValue] = useState("");
   const { contains } = useFilter({ sensitivity: "base" });
 
@@ -48,3 +48,5 @@ export default function RegionSelect({ className, value, onChange }: { className
     </Autocomplete>
   )
 }
+
+export default memo(RegionSelect);

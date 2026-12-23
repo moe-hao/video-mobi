@@ -8,10 +8,10 @@ import {
   TagGroup,
   useFilter,
 } from "@heroui/react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { CollectionType, CollectionTypeList, CollectionTypeName } from "@lib/common/consts/collection";
 
-export default function CollectionMultipleTypeSelect({
+function CollectionMultipleTypeSelect({
   className,
   collectionTypeList,
   onChange,
@@ -89,3 +89,5 @@ export default function CollectionMultipleTypeSelect({
     </Autocomplete>
   );
 }
+
+export default memo(CollectionMultipleTypeSelect);

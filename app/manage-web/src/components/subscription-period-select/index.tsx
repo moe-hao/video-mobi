@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { Autocomplete, Label, Description, ListBox, EmptyState } from "@heroui/react";
 import { SkuPeriodType, SkuPeriodTypeName } from "@lib/common/consts/sku";
 
-export default function SubscriptionPeriodSelect({ className, value, onChange, clearable = true }: { className?: string, value: SkuPeriodType | "", onChange: (period: SkuPeriodType | '') => void, clearable?: boolean }) {
+function SubscriptionPeriodSelect({ className, value, onChange, clearable = true }: { className?: string, value: SkuPeriodType | "", onChange: (period: SkuPeriodType | '') => void, clearable?: boolean }) {
     return (
         <Autocomplete
             aria-label="选择订阅周期"
@@ -32,3 +33,5 @@ export default function SubscriptionPeriodSelect({ className, value, onChange, c
         </Autocomplete>
     )
 }
+
+export default memo(SubscriptionPeriodSelect);

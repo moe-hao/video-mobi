@@ -1,20 +1,14 @@
 import type { ProductListRespItem } from "@lib/common/dto/product.schema";
-import http from "@lib/common/utils/http/manage";
-import { useCallback, useState } from "react";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useProductList(): {
-  productList: ProductListRespItem[],
-  fetchProductList: () => Promise<ProductListRespItem[]>
-} {
-  const [productList, setProductList] = useState<ProductListRespItem[]>([]);
-  const fetchProductList = useCallback(async () => {
-    const resp = await http.get<ProductListRespItem[]>('/api/product/all');
-    setProductList(resp.data);
-    return resp.data;
-  }, []);
+const EMPTY: ProductListRespItem[] = [];
+
+export function useProductList() {
+  const { data, loading, refresh } = useQuery('/api/product/all', EMPTY);
 
   return {
-    productList,
-    fetchProductList,
+    productList: data,
+    loading,
+    refresh,
   };
 }

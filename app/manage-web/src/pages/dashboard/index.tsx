@@ -1,49 +1,66 @@
-import { useEffect, useState } from "react";
-import { useAdReportDailySummaryState } from "@app/manage-web/hooks/report/use-ad-report-daily-summary-state";
+import { useCallback, useMemo, useState } from "react";
 import { Spinner } from "@heroui/react";
 import { type DateValue, today } from "@internationalized/date";
+import { useAdReportDailySummaryState } from "@app/manage-web/hooks/report/use-ad-report-daily-summary-state";
 import SingleDatePicker from "@app/manage-web/components/date-picker";
 import SummaryCard from "./summary-card";
 import type { AdReportDailySummaryResp } from "@lib/common/dto/ad-report-daily.schema";
 
-const emptySummary: AdReportDailySummaryResp = { spend: '', purchasesConversionValue: '', purchaseRoas: '', purchaseConversionCount: 0 };
+const formatDate = (date: DateValue) =>
+  `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`;
+
+const hasData = (summary: AdReportDailySummaryResp): boolean => !!summary.spend && Number(summary.spend) > 0;
+
+const SummarySection = ({ title, summary }: { title: string; summary: AdReportDailySummaryResp }) => {
+  const hasVisibleData = hasData(summary);
+  const cards = useMemo(() => {
+    if (!hasVisibleData) {
+      return [];
+    }
+    return [
+      { label: "总花费", value: `$${Number(summary.spend).toLocaleString()}` },
+      { label: "总购物转化价值", value: `$${Number(summary.purchasesConversionValue).toLocaleString()}` },
+      { label: "ROAS", value: summary.purchaseRoas },
+      { label: "平均购物转化成本", value: `$${summary.purchaseConversionCount ? (Number(summary.spend) / summary.purchaseConversionCount).toFixed(2) : '0.00'}` },
+    ];
+  }, [hasVisibleData, summary]);
+
+  return (
+    <div>
+      <div className="text-sm font-medium text-gray-600 mb-2">{title}</div>
+      {hasVisibleData ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {cards.map((card) => (
+            <SummaryCard key={card.label} label={card.label} value={card.value} />
+          ))}
+        </div>
+      ) : (
+        <div className="text-sm text-gray-400">暂无数据</div>
+      )}
+    </div>
+  );
+};
 
 export default function Dashboard() {
-  const { fetchAdReportDailySummary } = useAdReportDailySummaryState();
-  const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState<DateValue | null>(() => today('Asia/Shanghai'));
-  const [facebookSummary, setFacebookSummary] = useState<AdReportDailySummaryResp>(emptySummary);
-  const [tiktokSummary, setTiktokSummary] = useState<AdReportDailySummaryResp>(emptySummary);
-  const [totalSummary, setTotalSummary] = useState<AdReportDailySummaryResp>(emptySummary);
 
-  const formatDate = (date: DateValue) =>
-    `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`;
+  const date = useMemo(() => (selectedDate ? formatDate(selectedDate) : ''), [selectedDate]);
 
-  const fetchAllSummaries = (date: string) => {
-    setLoading(true);
-    Promise.all([
-      fetchAdReportDailySummary({ date, platform: '' }),
-      fetchAdReportDailySummary({ date, platform: '1' }),
-      fetchAdReportDailySummary({ date, platform: '2' }),
-    ]).then(([total, facebook, tiktok]) => {
-      setTotalSummary(total);
-      setFacebookSummary(facebook);
-      setTiktokSummary(tiktok);
-    }).finally(() => setLoading(false));
-  };
+  const { adReportDailySummaryState: totalSummary, loading: totalLoading } = useAdReportDailySummaryState(
+    date ? { date, platform: '' } : null,
+  );
+  const { adReportDailySummaryState: facebookSummary, loading: facebookLoading } = useAdReportDailySummaryState(
+    date ? { date, platform: '1' } : null,
+  );
+  const { adReportDailySummaryState: tiktokSummary, loading: tiktokLoading } = useAdReportDailySummaryState(
+    date ? { date, platform: '2' } : null,
+  );
 
-  useEffect(() => {
-    fetchAllSummaries(formatDate(selectedDate!));
+  const loading = totalLoading || facebookLoading || tiktokLoading;
+
+  const handleDateChange = useCallback((nextDate: DateValue | null) => {
+    setSelectedDate(nextDate);
   }, []);
-
-  const handleDateChange = (date: DateValue | null) => {
-    setSelectedDate(date);
-    if (date) {
-      fetchAllSummaries(formatDate(date));
-    }
-  };
-
-  const hasData = (summary: AdReportDailySummaryResp): boolean => !!summary.spend && Number(summary.spend) > 0;
 
   return (
     <div>
@@ -62,28 +79,10 @@ export default function Dashboard() {
         </div>
       ) : (
         <div className="flex flex-col gap-6">
-           <SummarySection title="Facebook" summary={facebookSummary} hasData={hasData(facebookSummary)} />
-           <SummarySection title="TikTok" summary={tiktokSummary} hasData={hasData(tiktokSummary)} />
-           <SummarySection title="汇总" summary={totalSummary} hasData={hasData(totalSummary)} />
-         </div>
-      )}
-    </div>
-  );
-}
-
-function SummarySection({ title, summary, hasData }: { title: string; summary: AdReportDailySummaryResp; hasData: boolean }) {
-  return (
-    <div>
-      <div className="text-sm font-medium text-gray-600 mb-2">{title}</div>
-      {hasData ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          <SummaryCard label="总花费" value={`$${Number(summary.spend).toLocaleString()}`} />
-          <SummaryCard label="总购物转化价值" value={`$${Number(summary.purchasesConversionValue).toLocaleString()}`} />
-          <SummaryCard label="ROAS" value={summary.purchaseRoas} />
-          <SummaryCard label="平均购物转化成本" value={`$${summary.purchaseConversionCount ? (Number(summary.spend) / summary.purchaseConversionCount).toFixed(2) : '0.00'}`} />
+          <SummarySection title="Facebook" summary={facebookSummary} />
+          <SummarySection title="TikTok" summary={tiktokSummary} />
+          <SummarySection title="汇总" summary={totalSummary} />
         </div>
-      ) : (
-        <div className="text-sm text-gray-400">暂无数据</div>
       )}
     </div>
   );

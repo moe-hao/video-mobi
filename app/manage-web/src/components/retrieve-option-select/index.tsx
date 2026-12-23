@@ -1,15 +1,14 @@
 import { useRetrieveOptionTable } from "@app/manage-web/hooks/retrieve-option";
 import { Autocomplete, Description, EmptyState, Label, ListBox, SearchField, useFilter } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { memo, useCallback, useState } from "react";
 
-export default function RetrieveOptionSelect({ className, value, onChange }: { className?: string, value: number | "", onChange: (retrieveOptionId: number) => void }) {
-  const { retrieveOptionTableState, fetchRetrieveOptionTable } = useRetrieveOptionTable();
+const RETRIEVE_OPTION_REQ = { page: 1, size: 100, search: '' };
+
+function RetrieveOptionSelect({ className, value, onChange }: { className?: string, value: number | "", onChange: (retrieveOptionId: number) => void }) {
+  const { retrieveOptionTableState } = useRetrieveOptionTable(RETRIEVE_OPTION_REQ);
   const [searchValue, setSearchValue] = useState("");
   const { contains } = useFilter({ sensitivity: "base" });
-
-  useEffect(() => {
-    fetchRetrieveOptionTable({ page: 1, size: 100, search: '' });
-  }, []);
+  const handleChange = useCallback((key: unknown) => onChange(Number(key) || 0), [onChange]);
 
   return (
     <Autocomplete
@@ -19,7 +18,7 @@ export default function RetrieveOptionSelect({ className, value, onChange }: { c
       placeholder="选择挽留配置"
       selectionMode="single"
       defaultValue={value}
-      onChange={(key) => onChange(Number(key) || 0)}
+      onChange={handleChange}
     >
       <Label />
       <Autocomplete.Trigger>
@@ -53,3 +52,5 @@ export default function RetrieveOptionSelect({ className, value, onChange }: { c
     </Autocomplete>
   )
 }
+
+export default memo(RetrieveOptionSelect);

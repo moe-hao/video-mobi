@@ -1,6 +1,6 @@
 import { Button, Input, Spinner, Table } from "@heroui/react";
 import { useDeletePaymentOption, usePaymentOptionList } from "@app/manage-web/hooks/product";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router";
 import TablePagination from "@app/manage-web/components/pagination/pagination";
 import type { PaymentOptionListReq } from "@lib/common/dto/payment-option.schema";
@@ -13,9 +13,7 @@ import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 export default function PaymentOption() {
   const toast = useToast();
 
-  const { paymentOptionListState, fetchPaymentOptionList } = usePaymentOptionList();
   const { fetchDeletePaymentOption } = useDeletePaymentOption();
-  const [loading, setLoading] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [req, setReq] = useState<PaymentOptionListReq>({
@@ -23,39 +21,42 @@ export default function PaymentOption() {
     size: Number(searchParams.get('size')) || 20,
     search: searchParams.get('search') || '',
   });
+  const [queryReq, setQueryReq] = useState<PaymentOptionListReq>(req);
+  const { paymentOptionListState, loading, refresh } = usePaymentOptionList(queryReq);
 
-  const changeSearchParams = (params: PaymentOptionListReq) => {
+  const changeSearchParams = useCallback((params: PaymentOptionListReq) => {
     setSearchParams({
       page: params.page.toString(),
       size: params.size.toString(),
       search: params.search,
     });
-  };
+  }, [setSearchParams]);
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = useCallback(async (id: number) => {
     try {
       await fetchDeletePaymentOption({ id });
     } catch (e) {
       toast.add({ title: "删除失败", description: e instanceof Error ? e.message : "未知错误", variant: "danger" });
     }
-  };
+  }, [fetchDeletePaymentOption, toast]);
 
-  const handleSearch = async (params: PaymentOptionListReq) => {
+  const handleSearch = useCallback((params: PaymentOptionListReq) => {
     setReq(params);
     changeSearchParams(params);
-    setLoading(true);
-    try {
-      await fetchPaymentOptionList(params);
-    } finally {
-      setLoading(false);
+    if (JSON.stringify(params) === JSON.stringify(queryReq)) {
+      refresh();
+    } else {
+      setQueryReq(params);
     }
-  };
+  }, [changeSearchParams, queryReq, refresh]);
 
-  useEffect(() => {
+  useEnterSearch(useCallback(() => handleSearch({ ...req, page: 1 }), [handleSearch, req]));
+
+  const handleSuccess = useCallback(async () => {
     handleSearch(req);
-  }, []);
-
-  useEnterSearch(() => handleSearch({ ...req, page: 1 }));
+  }, [handleSearch, req]);
+  const handlePageChange = useCallback((page: number) => handleSearch({ ...queryReq, page }), [handleSearch, queryReq]);
+  const handleSizeChange = useCallback((size: number) => handleSearch({ ...queryReq, size }), [handleSearch, queryReq]);
 
   return (
     <div>
@@ -75,7 +76,7 @@ export default function PaymentOption() {
         </div>
         <Button variant="primary" size="sm" onClick={() => handleSearch({ ...req, page: 1 })}>查询</Button>
         <div className="flex-1"></div>
-        <CreateModalButton onSuccess={() => handleSearch(req)} />
+        <CreateModalButton onSuccess={handleSuccess} />
       </div>
       <div className="relative">
         {loading && (
@@ -101,8 +102,8 @@ export default function PaymentOption() {
                   <Table.Cell className="whitespace-nowrap">{item.createTime}</Table.Cell>
                   <Table.Cell className="whitespace-nowrap">{item.updateTime}</Table.Cell>
                   <Table.Cell className="whitespace-nowrap">
-                    <EditModalButton item={item} onSuccess={() => handleSearch(req)} />
-                    <DeleteButton id={item.id} onConfirm={handleDelete} onSuccess={() => handleSearch(req)} />
+                    <EditModalButton item={item} onSuccess={handleSuccess} />
+                    <DeleteButton id={item.id} onConfirm={handleDelete} onSuccess={handleSuccess} />
                   </Table.Cell>
                 </Table.Row>
               ))}
@@ -112,12 +113,12 @@ export default function PaymentOption() {
       </Table>
       </div>
       <TablePagination
-        page={req.page || 1}
-        size={req.size || 20}
+        page={queryReq.page || 1}
+        size={queryReq.size || 20}
         total={paymentOptionListState.total || 0}
         sizeOptions={[20, 50, 100]}
-        onPageChange={(page) => handleSearch({ ...req, page })}
-        onSizeChange={(size) => handleSearch({ ...req, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
     </div>
   );

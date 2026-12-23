@@ -1,6 +1,6 @@
 import { DatePicker, DateField, Calendar } from "@heroui/react";
 import { type DateValue } from "@internationalized/date";
-import { Fragment, type MouseEvent } from "react";
+import { Fragment, memo, useCallback, type MouseEvent } from "react";
 
 interface SingleDatePickerProps {
   className?: string;
@@ -9,11 +9,16 @@ interface SingleDatePickerProps {
   clearable?: boolean;
 }
 
-export default function SingleDatePicker({ className = "w-full sm:w-72", value, onChange, clearable = true }: SingleDatePickerProps) {
-  const handleGroupClick = (state?: { setOpen: (isOpen: boolean) => void }) => (e: MouseEvent<HTMLDivElement>) => {
+function SingleDatePicker({ className = "w-full sm:w-72", value, onChange, clearable = true }: SingleDatePickerProps) {
+  const handleGroupClick = useCallback((state?: { setOpen: (isOpen: boolean) => void }) => (e: MouseEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("button")) return;
     state?.setOpen(true);
-  };
+  }, []);
+  const handleClear = useCallback((e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onChange(null);
+  }, [onChange]);
 
   return (
     <DatePicker
@@ -36,11 +41,7 @@ export default function SingleDatePicker({ className = "w-full sm:w-72", value, 
                   aria-label="Clear date"
                   className="autocomplete__clear-button"
                   tabIndex={-1}
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onChange(null);
-                  }}
+                  onMouseDown={handleClear}
                 >
                   <svg
                     fill="none"
@@ -94,3 +95,5 @@ export default function SingleDatePicker({ className = "w-full sm:w-72", value, 
     </DatePicker>
   );
 }
+
+export default memo(SingleDatePicker);

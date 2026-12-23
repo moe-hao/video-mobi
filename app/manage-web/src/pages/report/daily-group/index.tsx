@@ -1,5 +1,5 @@
 import { Button, Spinner, Table, Tabs } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useAdReportDailyGroupState } from "@app/manage-web/hooks/report/use-ad-report-daily-group-state";
 import TablePagination from "@app/manage-web/components/pagination/pagination";
 import type { AdReportDailyGroupReq } from "@lib/common/dto/ad-report-daily.schema";
@@ -15,25 +15,36 @@ function formatDateFromTimestamp(ts: number): string {
 }
 
 function DailyGroupPanel({ platform }: { platform: number }) {
-  const { adReportDailyGroupState, fetchAdReportDailyGroup } = useAdReportDailyGroupState();
-  const [loading, setLoading] = useState(false);
   const [req, setReq] = useState<AdReportDailyGroupReq>({ start: '', end: '', country: '', platform, page: 1, size: 20 });
+  const [queryReq, setQueryReq] = useState<AdReportDailyGroupReq>(req);
+  const { adReportDailyGroupState, loading, refresh } = useAdReportDailyGroupState(queryReq);
   const [dateRange, setDateRange] = useState<DateRangeValue | null>(null);
 
-  useEffect(() => {
-    handleSearch(req);
+  const handleSearch = useCallback((params: AdReportDailyGroupReq) => {
+    if (JSON.stringify(params) === JSON.stringify(queryReq)) {
+      refresh();
+    } else {
+      setQueryReq(params);
+    }
+  }, [queryReq, refresh]);
+
+  useEnterSearch(useCallback(() => handleSearch(req), [handleSearch, req]));
+
+  const handleDateRangeChange = useCallback((range: DateRangeValue | null) => {
+    setDateRange(range);
+    setReq((prev) => ({
+      ...prev,
+      start: range ? formatDateFromTimestamp(range.start) : '',
+      end: range ? formatDateFromTimestamp(range.end) : '',
+    }));
   }, []);
 
-  const handleSearch = async (params: AdReportDailyGroupReq) => {
-    setLoading(true);
-    try {
-      await fetchAdReportDailyGroup(params);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleCountryChange = useCallback((country: string) => {
+    setReq((prev) => ({ ...prev, country }));
+  }, []);
 
-  useEnterSearch(() => handleSearch(req));
+  const handlePageChange = useCallback((page: number) => handleSearch({ ...req, page }), [handleSearch, req]);
+  const handleSizeChange = useCallback((size: number) => handleSearch({ ...req, size }), [handleSearch, req]);
 
   return (
     <div>
@@ -41,19 +52,12 @@ function DailyGroupPanel({ platform }: { platform: number }) {
         <DateRange
           className="w-full sm:w-72"
           defaultValue={dateRange}
-          onChange={(range) => {
-            setDateRange(range);
-            if (range) {
-              setReq({ ...req, start: formatDateFromTimestamp(range.start), end: formatDateFromTimestamp(range.end) });
-            } else {
-              setReq({ ...req, start: '', end: '' });
-            }
-          }}
+          onChange={handleDateRangeChange}
         />
         <RegionSelect
           className="w-full sm:w-72"
           value={req.country as Region | ''}
-          onChange={(country) => setReq({ ...req, country })}
+          onChange={handleCountryChange}
         />
         <Button variant="primary" size="sm" onClick={() => handleSearch(req)}>查询</Button>
       </div>
@@ -126,8 +130,8 @@ function DailyGroupPanel({ platform }: { platform: number }) {
         size={adReportDailyGroupState.size || 20}
         total={adReportDailyGroupState.total || 0}
         sizeOptions={[20, 30, 50, 100]}
-        onPageChange={(page) => handleSearch({ ...req, page })}
-        onSizeChange={(size) => handleSearch({ ...req, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
     </div>
   );

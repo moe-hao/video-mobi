@@ -1,27 +1,38 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { ManageUserStatusReq, ManageUserStatusResp, UserListResp } from "@lib/common/dto/user.schema";
 import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useUserListState(): {
-  userListState: UserListResp;
-  fetchUserList: (page: number, size: number, search: string, userStatus?: number) => Promise<UserListResp>;
-} {
-  const [userListState, setUserListState] = useState<UserListResp>({} as UserListResp);
+const EMPTY: UserListResp = {} as UserListResp;
 
-  const fetchUserList = useCallback(async (page: number = 1, size: number = 20, search: string = '', userStatus?: number) => {
-    const query = new URLSearchParams({ page: String(page), size: String(size), search });
-    if (userStatus !== undefined) {
-      query.set('userStatus', String(userStatus));
+export interface UserListParams {
+  page: number;
+  size: number;
+  search: string;
+  userStatus?: number;
+}
+
+export function useUserListState(params: UserListParams | null) {
+  let key: string | null = null;
+  if (params) {
+    const query = new URLSearchParams({
+      page: String(params.page),
+      size: String(params.size),
+      search: params.search,
+    });
+    if (params.userStatus !== undefined) {
+      query.set('userStatus', String(params.userStatus));
     }
-    const resp = await http.get<UserListResp>(`/api/user/list?${query.toString()}`);
-    setUserListState(resp.data);
-    return resp.data;
-  }, []);
+    key = `/api/user/list?${query.toString()}`;
+  }
+
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    userListState,
-    fetchUserList,
-  }
+    userListState: data,
+    loading,
+    refresh,
+  };
 }
 
 export function useUpdateUserStatus(): {

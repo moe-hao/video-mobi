@@ -4,31 +4,56 @@ import type { OrderListRespItem } from "@lib/common/dto/order.schema";
 import { SkuType } from "@lib/common/consts/sku";
 import OrderStatusPoint from "./order-status";
 
+const COLUMN_KEYS = [
+  'id',
+  'bizId',
+  'host',
+  'platfrom',
+  'userId',
+  'email',
+  'amount',
+  'dollar',
+  'orderType',
+  'subscriptionPeriod',
+  'subscriptionCount',
+  'paymentChennel',
+  'paymentTypeName',
+  'orderStatus',
+  'collectionBizId',
+  'collectionSourceName',
+  'collectionName',
+  'createTime',
+  'updateTime',
+];
+
 export default memo(function OrderTable({ list, visibleColumns }: { list: OrderListRespItem[]; visibleColumns: Set<string> }) {
+  // HeroUI 要求至少有一列 isRowHeader，隐藏列后需动态落到第一个可见列上
+  const rowHeaderKey = COLUMN_KEYS.find((key) => visibleColumns.has(key));
+
   return (
     <Table>
       <Table.ScrollContainer>
         <Table.Content aria-label="Team members" className="mobile-stack w-max min-w-full">
           <Table.Header>
-            {visibleColumns.has('id') && <Table.Column className="whitespace-nowrap">ID</Table.Column>}
-            {visibleColumns.has('bizId') && <Table.Column className="whitespace-nowrap" isRowHeader>编号</Table.Column>}
-            {visibleColumns.has('host') && <Table.Column className="whitespace-nowrap">来源</Table.Column>}
-            {visibleColumns.has('platfrom') && <Table.Column className="whitespace-nowrap">平台</Table.Column>}
-            {visibleColumns.has('userId') && <Table.Column className="whitespace-nowrap">用户ID</Table.Column>}
-            {visibleColumns.has('email') && <Table.Column className="whitespace-nowrap">邮箱</Table.Column>}
-            {visibleColumns.has('amount') && <Table.Column className="whitespace-nowrap">金额</Table.Column>}
-            {visibleColumns.has('dollar') && <Table.Column className="whitespace-nowrap">美元金额</Table.Column>}
-            {visibleColumns.has('orderType') && <Table.Column className="whitespace-nowrap">订单类型</Table.Column>}
-            {visibleColumns.has('subscriptionPeriod') && <Table.Column className="whitespace-nowrap">订阅周期</Table.Column>}
-            {visibleColumns.has('subscriptionCount') && <Table.Column className="whitespace-nowrap">订阅期数</Table.Column>}
-            {visibleColumns.has('paymentChennel') && <Table.Column className="whitespace-nowrap">支付渠道</Table.Column>}
-            {visibleColumns.has('paymentTypeName') && <Table.Column className="whitespace-nowrap">支付方式</Table.Column>}
-            {visibleColumns.has('orderStatus') && <Table.Column className="whitespace-nowrap">订单状态</Table.Column>}
-            {visibleColumns.has('collectionBizId') && <Table.Column className="whitespace-nowrap">剧集编号</Table.Column>}
-            {visibleColumns.has('collectionSourceName') && <Table.Column className="whitespace-nowrap">剧集原名</Table.Column>}
-            {visibleColumns.has('collectionName') && <Table.Column className="whitespace-nowrap">剧集译名</Table.Column>}
-            {visibleColumns.has('createTime') && <Table.Column className="whitespace-nowrap">创建时间</Table.Column>}
-            {visibleColumns.has('updateTime') && <Table.Column className="whitespace-nowrap">更新时间</Table.Column>}
+            {visibleColumns.has('id') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'id'}>ID</Table.Column>}
+            {visibleColumns.has('bizId') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'bizId'}>编号</Table.Column>}
+            {visibleColumns.has('host') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'host'}>来源</Table.Column>}
+            {visibleColumns.has('platfrom') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'platfrom'}>平台</Table.Column>}
+            {visibleColumns.has('userId') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'userId'}>用户ID</Table.Column>}
+            {visibleColumns.has('email') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'email'}>邮箱</Table.Column>}
+            {visibleColumns.has('amount') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'amount'}>金额</Table.Column>}
+            {visibleColumns.has('dollar') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'dollar'}>美元金额</Table.Column>}
+            {visibleColumns.has('orderType') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'orderType'}>订单类型</Table.Column>}
+            {visibleColumns.has('subscriptionPeriod') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'subscriptionPeriod'}>订阅周期</Table.Column>}
+            {visibleColumns.has('subscriptionCount') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'subscriptionCount'}>订阅期数</Table.Column>}
+            {visibleColumns.has('paymentChennel') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'paymentChennel'}>支付渠道</Table.Column>}
+            {visibleColumns.has('paymentTypeName') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'paymentTypeName'}>支付方式</Table.Column>}
+            {visibleColumns.has('orderStatus') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'orderStatus'}>订单状态</Table.Column>}
+            {visibleColumns.has('collectionBizId') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'collectionBizId'}>剧集编号</Table.Column>}
+            {visibleColumns.has('collectionSourceName') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'collectionSourceName'}>剧集原名</Table.Column>}
+            {visibleColumns.has('collectionName') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'collectionName'}>剧集译名</Table.Column>}
+            {visibleColumns.has('createTime') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'createTime'}>创建时间</Table.Column>}
+            {visibleColumns.has('updateTime') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'updateTime'}>更新时间</Table.Column>}
           </Table.Header>
           <Table.Body>
             {list?.map((item) => (

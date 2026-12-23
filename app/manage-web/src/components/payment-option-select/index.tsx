@@ -1,15 +1,12 @@
 import { useNormalPaymentOptionList } from "@app/manage-web/hooks/product";
 import { Autocomplete, Description, EmptyState, Label, ListBox, SearchField, useFilter } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { memo, useCallback, useState } from "react";
 
-export default function PaymentOptionSelect({ className, value, onChange }: { className?: string, value: number | "", onChange: (paymentOptionId: number) => void }) {
-  const { normalPaymentOptionList, fetchNormalPaymentOptionList } = useNormalPaymentOptionList();
+function PaymentOptionSelect({ className, value, onChange }: { className?: string, value: number | "", onChange: (paymentOptionId: number) => void }) {
+  const { normalPaymentOptionList } = useNormalPaymentOptionList();
   const [searchValue, setSearchValue] = useState("");
   const { contains } = useFilter({ sensitivity: "base" });
-
-  useEffect(() => {
-    fetchNormalPaymentOptionList();
-  }, []);
+  const handleChange = useCallback((key: unknown) => onChange(Number(key) || 0), [onChange]);
 
   return (
     <Autocomplete
@@ -19,7 +16,7 @@ export default function PaymentOptionSelect({ className, value, onChange }: { cl
       placeholder="选择支付选项"
       selectionMode="single"
       defaultValue={value}
-      onChange={(key) => onChange(Number(key) || 0)}
+      onChange={handleChange}
     >
       <Label />
       <Autocomplete.Trigger>
@@ -53,3 +50,5 @@ export default function PaymentOptionSelect({ className, value, onChange }: { cl
     </Autocomplete>
   )
 }
+
+export default memo(PaymentOptionSelect);

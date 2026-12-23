@@ -8,10 +8,10 @@ import {
   TagGroup,
   useFilter,
 } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
 import { useProductList } from "@app/manage-web/hooks/product";
 
-export default function ProductMultipleSelect({
+function ProductMultipleSelect({
   className,
   value,
   onChange,
@@ -20,19 +20,62 @@ export default function ProductMultipleSelect({
   value: number[];
   onChange: (productIds: number[]) => void;
 }) {
-  const { productList, fetchProductList } = useProductList();
+  const { productList } = useProductList();
   const [selectedKeys, setSelectedKeys] = useState<Key[]>(value.map(String));
   const { contains } = useFilter({ sensitivity: "base" });
 
-  useEffect(() => {
-    fetchProductList();
-  }, []);
+  const handleRemoveTags = useCallback((keys: Set<Key>) => {
+    setSelectedKeys((prev) => {
+      const nextKeys = prev.filter((key) => !keys.has(key));
+      onChange(nextKeys.map(Number));
+      return nextKeys;
+    });
+  }, [onChange]);
 
-  const onRemoveTags = (keys: Set<Key>) => {
-    const nextKeys = selectedKeys.filter((key) => !keys.has(key));
+  const handleChange = useCallback((keys: unknown) => {
+    const nextKeys = keys as Key[];
     setSelectedKeys(nextKeys);
     onChange(nextKeys.map(Number));
-  };
+  }, [onChange]);
+
+  const productHostById = useMemo(() => {
+    const map = new Map<string, string>();
+    productList.forEach((p) => map.set(String(p.id), p.host));
+    return map;
+  }, [productList]);
+
+  const renderValue = useCallback(({ defaultChildren, isPlaceholder, state }: {
+    defaultChildren: ReactNode;
+    isPlaceholder: boolean;
+    state: { selectedItems: Array<{ key: Key }> };
+  }) => {
+    if (isPlaceholder || state.selectedItems.length === 0) {
+      return defaultChildren;
+    }
+    const count = state.selectedItems.length;
+    const firstKey = String(state.selectedItems[0].key);
+    if (count === 1) {
+      const host = productHostById.get(firstKey);
+      return (
+        <TagGroup size="sm" onRemove={handleRemoveTags} aria-label="已选择产品">
+          <TagGroup.List className="flex flex-nowrap gap-1">
+            <Tag id={state.selectedItems[0].key} className="bg-blue-50 text-blue-600 border border-blue-200 rounded-md text-xs font-medium shrink-0">
+              {host || firstKey}
+            </Tag>
+          </TagGroup.List>
+        </TagGroup>
+      );
+    }
+    const firstHost = productHostById.get(firstKey);
+    return (
+      <span className="flex items-center gap-1.5 text-sm text-gray-700">
+        <span className="bg-blue-50 text-blue-600 border border-blue-200 rounded-md text-xs font-medium px-2 py-0.5 shrink-0 truncate max-w-32">
+          {firstHost || firstKey}
+        </span>
+        <span className="text-xs text-gray-500 shrink-0">+{count - 1}</span>
+      </span>
+    );
+  }, [handleRemoveTags, productHostById]);
 
   return (
     <Autocomplete
@@ -42,41 +85,11 @@ export default function ProductMultipleSelect({
       placeholder="选择产品"
       selectionMode="multiple"
       value={selectedKeys}
-      onChange={(keys) => {
-        const nextKeys = keys as Key[];
-        setSelectedKeys(nextKeys);
-        onChange(nextKeys.map(Number));
-      }}
+      onChange={handleChange}
     >
       <Autocomplete.Trigger>
         <Autocomplete.Value>
-          {({ defaultChildren, isPlaceholder, state }) => {
-            if (isPlaceholder || state.selectedItems.length === 0) {
-              return defaultChildren;
-            }
-            const count = state.selectedItems.length;
-            if (count === 1) {
-              const product = productList.find((p) => String(p.id) === String(state.selectedItems[0].key));
-              return (
-                <TagGroup size="sm" onRemove={onRemoveTags} aria-label="已选择产品">
-                  <TagGroup.List className="flex flex-nowrap gap-1">
-                    <Tag id={state.selectedItems[0].key} className="bg-blue-50 text-blue-600 border border-blue-200 rounded-md text-xs font-medium shrink-0">
-                      {product?.host || state.selectedItems[0].key}
-                    </Tag>
-                  </TagGroup.List>
-                </TagGroup>
-              );
-            }
-            const firstProduct = productList.find((p) => String(p.id) === String(state.selectedItems[0].key));
-            return (
-              <span className="flex items-center gap-1.5 text-sm text-gray-700">
-                <span className="bg-blue-50 text-blue-600 border border-blue-200 rounded-md text-xs font-medium px-2 py-0.5 shrink-0 truncate max-w-32">
-                  {firstProduct?.host || state.selectedItems[0].key}
-                </span>
-                <span className="text-xs text-gray-500 shrink-0">+{count - 1}</span>
-              </span>
-            );
-          }}
+          {renderValue}
         </Autocomplete.Value>
         <Autocomplete.ClearButton />
         <Autocomplete.Indicator />
@@ -103,3 +116,5 @@ export default function ProductMultipleSelect({
     </Autocomplete>
   );
 }
+
+export default memo(ProductMultipleSelect);

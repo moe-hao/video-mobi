@@ -1,7 +1,7 @@
 import { useDeleteSku, useSkuList } from "@app/manage-web/hooks/sku";
 import { Button, Input, Link, Spinner, Table, Tooltip } from "@heroui/react";
 import { SkuImportant, SkuType } from "@lib/common/consts/sku";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router";
 import CreateModalButton from "./create-modal-button";
 import DeleteButton from "@app/manage-web/components/delete-button";
@@ -14,20 +14,20 @@ import { Region, RegionName } from "@lib/common/consts/region";
 import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function SkuList() {
-  const { skuManageListResp, fetchSkuList } = useSkuList();
   const { fetchDeleteSku } = useDeleteSku();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [loading, setLoading] = useState(false);
 
-  const [skuManageListReq, setSkuManageListReq] = useState<SkuManageListReq>({
+  const [skuManageListReq, setSkuManageListReq] = useState<SkuManageListReq>(() => ({
     page: Number(searchParams.get('page')) || 1,
     size: Number(searchParams.get('size')) || 20,
     search: searchParams.get('search') || '',
     productId: Number(searchParams.get('productId')) || 0,
     region: searchParams.get('region') || '',
-  });
+  }));
+  const [queryReq, setQueryReq] = useState<SkuManageListReq>(skuManageListReq);
+  const { skuManageListResp, loading, refresh } = useSkuList(queryReq);
 
-  const changeSearchParams = (req: SkuManageListReq) => {
+  const changeSearchParams = useCallback((req: SkuManageListReq) => {
     setSearchParams({
       page: req.page.toString(),
       size: req.size.toString(),
@@ -35,26 +35,35 @@ export default function SkuList() {
       productId: req.productId.toString(),
       region: req.region,
     });
-  };
+  }, [setSearchParams]);
 
-  useEffect(() => {
-    setLoading(true);
-    fetchSkuList(skuManageListReq).finally(() => setLoading(false));
-    changeSearchParams(skuManageListReq);
-  }, []);
-
-  const handleSearch = async (req: SkuManageListReq) => {
+  const handleSearch = useCallback((req: SkuManageListReq) => {
     setSkuManageListReq(req);
     changeSearchParams(req);
-    setLoading(true);
-    try {
-      await fetchSkuList(req);
-    } finally {
-      setLoading(false);
+    if (JSON.stringify(req) === JSON.stringify(queryReq)) {
+      refresh();
+    } else {
+      setQueryReq(req);
     }
-  }
+  }, [changeSearchParams, queryReq, refresh]);
 
-  useEnterSearch(() => handleSearch(skuManageListReq));
+  useEnterSearch(useCallback(() => handleSearch(skuManageListReq), [handleSearch, skuManageListReq]));
+
+  const handleSearchInput = useCallback((search: string) => {
+    setSkuManageListReq((prev) => ({ ...prev, search }));
+  }, []);
+  const handleProductChange = useCallback((productId: number) => {
+    setSkuManageListReq((prev) => ({ ...prev, productId }));
+  }, []);
+  const handleRegionChange = useCallback((region: string) => {
+    setSkuManageListReq((prev) => ({ ...prev, region }));
+  }, []);
+  const handleSuccess = useCallback(async () => {
+    handleSearch(skuManageListReq);
+  }, [handleSearch, skuManageListReq]);
+  const handleDeleteConfirm = useCallback((id: number) => fetchDeleteSku({ id }), [fetchDeleteSku]);
+  const handlePageChange = useCallback((page: number) => handleSearch({ ...queryReq, page }), [handleSearch, queryReq]);
+  const handleSizeChange = useCallback((size: number) => handleSearch({ ...queryReq, size }), [handleSearch, queryReq]);
 
   return (
     <div>
@@ -69,14 +78,14 @@ export default function SkuList() {
             placeholder="搜索ID/编号"
             className="w-full sm:w-72"
             value={skuManageListReq.search}
-            onChange={(e) => setSkuManageListReq({ ...skuManageListReq, search: e.target.value })}
+            onChange={(e) => handleSearchInput(e.target.value)}
           />
-          <ProductSelect className="w-full sm:w-72" value={skuManageListReq.productId} onChange={(productId) => setSkuManageListReq({ ...skuManageListReq, productId })} />
-          <RegionSelect className="w-full sm:w-72" value={skuManageListReq.region as Region | ""} onChange={(region) => setSkuManageListReq({ ...skuManageListReq, region })} />
+          <ProductSelect className="w-full sm:w-72" value={skuManageListReq.productId} onChange={handleProductChange} />
+          <RegionSelect className="w-full sm:w-72" value={skuManageListReq.region as Region | ""} onChange={handleRegionChange} />
         </div>
-        <Button variant="primary" size="sm" onClick={() => handleSearch(skuManageListReq)}>查询</Button>
+        <Button variant="primary" size="sm" onClick={handleSuccess}>查询</Button>
         <div className="flex-1"></div>
-        <CreateModalButton onSuccess={() => handleSearch(skuManageListReq)} />
+        <CreateModalButton onSuccess={handleSuccess} />
       </div>
       <div className="relative">
         {loading && (
@@ -88,7 +97,7 @@ export default function SkuList() {
           <Table.ScrollContainer>
             <Table.Content aria-label="Team members" className="mobile-stack w-max min-w-full">
               <Table.Header>
-                <Table.Column className="whitespace-nowrap">ID</Table.Column>
+                <Table.Column className="whitespace-nowrap" isRowHeader>ID</Table.Column>
                 <Table.Column className="whitespace-nowrap">产品域名</Table.Column>
                 <Table.Column className="whitespace-nowrap">展示区域</Table.Column>
                 <Table.Column className="whitespace-nowrap">价格</Table.Column>
@@ -155,8 +164,8 @@ export default function SkuList() {
                     <Table.Cell className="whitespace-nowrap">{item.createTime} </Table.Cell>
                     <Table.Cell className="whitespace-nowrap">{item.updateTime}</Table.Cell>
                     <Table.Cell>
-                      <EditModalButton sku={item} onSuccess={() => handleSearch(skuManageListReq)} />
-                      <DeleteButton id={item.id} onConfirm={(id) => fetchDeleteSku({ id })} onSuccess={() => handleSearch(skuManageListReq)} />
+                      <EditModalButton sku={item} onSuccess={handleSuccess} />
+                      <DeleteButton id={item.id} onConfirm={handleDeleteConfirm} onSuccess={handleSuccess} />
                     </Table.Cell>
                   </Table.Row>
                 ))}
@@ -166,12 +175,12 @@ export default function SkuList() {
         </Table>
       </div>
       <TablePagination
-        page={skuManageListReq.page || 1}
-        size={skuManageListReq.size || 20}
+        page={queryReq.page || 1}
+        size={queryReq.size || 20}
         total={skuManageListResp.total || 0}
         sizeOptions={[20, 50, 100]}
-        onPageChange={(page) => handleSearch({ ...skuManageListReq, page })}
-        onSizeChange={(size) => handleSearch({ ...skuManageListReq, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
     </div>
   )

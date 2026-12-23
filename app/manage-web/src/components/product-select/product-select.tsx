@@ -1,15 +1,12 @@
 import { useProductList } from "@app/manage-web/hooks/product";
 import { Autocomplete, Label, Description, SearchField, ListBox, EmptyState, useFilter } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { memo, useCallback, useState } from "react";
 
-export default function ProductSelect({ className, value, onChange }: { className?: string, value: number | "", onChange: (productId: number) => void }) {
-  const { productList, fetchProductList } = useProductList();
+function ProductSelect({ className, value, onChange }: { className?: string, value: number | "", onChange: (productId: number) => void }) {
+  const { productList } = useProductList();
   const [searchValue, setSearchValue] = useState("");
   const { contains } = useFilter({ sensitivity: "base" });
-
-  useEffect(() => {
-    fetchProductList();
-  }, []);
+  const handleChange = useCallback((productId: unknown) => onChange(Number(productId) || 0), [onChange]);
 
   return (
     <Autocomplete
@@ -19,7 +16,7 @@ export default function ProductSelect({ className, value, onChange }: { classNam
       placeholder="选择产品"
       selectionMode="single"
       defaultValue={value}
-      onChange={(productId) => onChange(Number(productId) || 0)}
+      onChange={handleChange}
     >
       <Label />
       <Autocomplete.Trigger >
@@ -53,3 +50,5 @@ export default function ProductSelect({ className, value, onChange }: { classNam
     </Autocomplete>
   )
 }
+
+export default memo(ProductSelect);

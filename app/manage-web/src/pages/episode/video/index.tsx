@@ -1,5 +1,5 @@
 import { Button, Spinner, Table } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import SyncButton from "./sync-button";
 import DownloadButton from "./download-button";
@@ -16,43 +16,56 @@ export default function EpisodeVideo() {
   const [searchParams] = useSearchParams();
   const collectionId = Number(searchParams.get('collectionId'));
 
-  const [videoListReq] = useState<VideoListReq>({
+  const [videoListReq, setVideoListReq] = useState<VideoListReq>(() => ({
     page: 1,
     size: 20,
     collectionId: collectionId,
-  });
+  }));
 
-  const { videoListPage, fetchVideoList } = useVideoState();
+  const { videoListPage, refresh: refreshVideoList } = useVideoState(videoListReq);
   const { fetchSyncEpisodeVideo } = useEpisodeVideoState();
   const { fetchDownloadEpisodeVideo } = useDownloadEpisodeState();
   const { fetchEpisodeChangePublish } = useChangePublishState();
 
   const [isClickChangePublish, setIsClickChangePublish] = useState(false);
 
-  useEffect(() => {
-    fetchVideoList(videoListReq);
-  }, [fetchVideoList]);
-
-  const handleSyncEpisodeVideo = async () => {
+  const handleSyncEpisodeVideo = useCallback(async () => {
     await fetchSyncEpisodeVideo(collectionId);
-    fetchVideoList(videoListReq);
-  };
+    await refreshVideoList();
+  }, [collectionId, fetchSyncEpisodeVideo, refreshVideoList]);
 
-  const handleDownloadEpisodeVideo = async () => {
+  const handleDownloadEpisodeVideo = useCallback(async () => {
     await fetchDownloadEpisodeVideo(collectionId);
-    fetchVideoList(videoListReq);
-  };
+    await refreshVideoList();
+  }, [collectionId, fetchDownloadEpisodeVideo, refreshVideoList]);
 
-  const handleSuccess = async () => {
-    await fetchVideoList(videoListReq);
-  };
+  const handleSuccess = useCallback(async () => {
+    await refreshVideoList();
+  }, [refreshVideoList]);
 
-  const handleChangePublishState = async (req: CollectionPublishReq) => {
+  const handleChangePublishState = useCallback(async (req: CollectionPublishReq) => {
     setIsClickChangePublish(true);
-    await fetchEpisodeChangePublish(req);
-    await fetchVideoList(videoListReq);
-    setIsClickChangePublish(false);
-  }
+    try {
+      await fetchEpisodeChangePublish(req);
+      await refreshVideoList();
+    } finally {
+      setIsClickChangePublish(false);
+    }
+  }, [fetchEpisodeChangePublish, refreshVideoList]);
+
+  const handlePublish = useCallback(() => {
+    if (videoListPage.publishStatus === PublishStatus.Unpublished) {
+      void handleChangePublishState({ id: collectionId, publishStatus: PublishStatus.Published });
+    } else {
+      void handleChangePublishState({ id: collectionId, publishStatus: PublishStatus.Unpublished });
+    }
+  }, [collectionId, handleChangePublishState, videoListPage.publishStatus]);
+
+  const handlePageChange = useCallback((page: number) => {
+    setVideoListReq((prev) => ({ ...prev, page }));
+  }, []);
+
+  const page = useMemo(() => videoListReq.page || 1, [videoListReq.page]);
 
   return (
     <div>
@@ -70,14 +83,14 @@ export default function EpisodeVideo() {
           videoListPage.publishStatus === PublishStatus.Unpublished ? (
             <Button
               variant="primary" size="sm" isPending={isClickChangePublish}
-              onClick={() => handleChangePublishState({ id: collectionId, publishStatus: PublishStatus.Published })}>
+              onClick={handlePublish}>
               {isClickChangePublish && <Spinner color="current" size="sm" />}
               上架全部剧集
             </Button>
           ) : (
             <Button
               variant="danger-soft" size="sm" isPending={isClickChangePublish}
-              onClick={() => handleChangePublishState({ id: collectionId, publishStatus: PublishStatus.Unpublished })}>
+              onClick={handlePublish}>
               {isClickChangePublish && <Spinner color="current" size="sm" />}
               下架全部剧集
             </Button>
@@ -127,10 +140,10 @@ export default function EpisodeVideo() {
         </Table.ScrollContainer>
       </Table>
       <TablePagination
-        page={videoListPage.page || 1}
-        size={videoListPage.size || 10}
+        page={page}
+        size={videoListReq.size || 20}
         total={videoListPage.total || 0}
-        onPageChange={(page) => fetchVideoList({ ...videoListReq, page })}
+        onPageChange={handlePageChange}
       />
     </div>
   )

@@ -1,21 +1,16 @@
-import { useCallback, useState } from "react";
-import { convertURLSearchParams } from "@lib/common/utils/param";
 import type { SubscriptionListReq, SubscriptionListResp } from "@lib/common/dto/subscription.schema";
-import http from "@lib/common/utils/http/manage";
+import { convertURLSearchParams } from "@lib/common/utils/param";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useSubscriptionListState(): {
-  subscriptionListState: SubscriptionListResp;
-  fetchSubscriptionTable: (req: SubscriptionListReq) => Promise<SubscriptionListResp>;
-} {
-  const [subscriptionListState, setSubscriptionListState] = useState<SubscriptionListResp>({} as SubscriptionListResp);
-  const fetchSubscriptionTable = useCallback(async (req: SubscriptionListReq) => {
-    const resp = await http.get<SubscriptionListResp>(`/api/subscription/list?${convertURLSearchParams(req)}`);
-    setSubscriptionListState(resp.data);
-    return resp.data;
-  }, []);
+const EMPTY: SubscriptionListResp = {} as SubscriptionListResp;
+
+export function useSubscriptionListState(req: SubscriptionListReq | null) {
+  const key = req ? `/api/subscription/list?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    subscriptionListState,
-    fetchSubscriptionTable,
+    subscriptionListState: data,
+    loading,
+    refresh,
   };
 }

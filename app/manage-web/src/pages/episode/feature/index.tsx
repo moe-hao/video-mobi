@@ -1,6 +1,6 @@
 import { Button, Input, Spinner, Table, ToggleButton, Tooltip } from "@heroui/react";
 import { useFeatureState, useDeleteFeatureState } from "@app/manage-web/hooks/episode";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { BarsDescendingAlignLeftArrowDown, CircleInfo, Xmark } from "@gravity-ui/icons";
 import DeleteButton from "@app/manage-web/components/delete-button";
 import EditModalButton from "./edit-modal-button";
@@ -16,20 +16,19 @@ import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 export default function EpisodeFeature() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { episodeFeatureListPage, fetchEpisodeFeatureList } = useFeatureState();
   const { fetchEpisodeDelete } = useDeleteFeatureState();
 
-  const [loading, setLoading] = useState(false);
-
-  const [collectionFeatureListReq, setCollectionFeatureListReq] = useState<CollectionFeatureListReq>({
+  const [collectionFeatureListReq, setCollectionFeatureListReq] = useState<CollectionFeatureListReq>(() => ({
     page: Number(searchParams.get('page')) || 1,
     size: Number(searchParams.get('size')) || 7,
     episodeSearch: searchParams.get('episodeSearch') || '',
     languageCode: searchParams.get('languageCode') as Language || '',
     weightSort: CollectionFeatureSortStatus.Default,
-  });
+  }));
+  const [queryReq, setQueryReq] = useState<CollectionFeatureListReq>(collectionFeatureListReq);
+  const { episodeFeatureListPage, loading, refresh } = useFeatureState(queryReq);
 
-  const changeSearchParams = (search: CollectionFeatureListReq) => {
+  const changeSearchParams = useCallback((search: CollectionFeatureListReq) => {
     setSearchParams({
       page: search.page.toString(),
       size: search.size.toString(),
@@ -37,41 +36,50 @@ export default function EpisodeFeature() {
       languageCode: search.languageCode || '',
       weightSort: search.weightSort?.toString() || '',
     });
-  }
+  }, [setSearchParams]);
 
-  useEffect(() => {
-    setLoading(true);
-    fetchEpisodeFeatureList(collectionFeatureListReq).finally(() => setLoading(false));
-    changeSearchParams(collectionFeatureListReq);
-  }, [fetchEpisodeFeatureList]);
-
-  const handleSearch = async (search: CollectionFeatureListReq) => {
+  const handleSearch = useCallback((search: CollectionFeatureListReq) => {
     setCollectionFeatureListReq(search);
-    setLoading(true);
-    try {
-      await fetchEpisodeFeatureList(search);
-      changeSearchParams(search);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEnterSearch(() => handleSearch(collectionFeatureListReq));
-
-  const handleWeightSort = async (isSelected: boolean) => {
-    if (isSelected) {
-      collectionFeatureListReq.weightSort = CollectionFeatureSortStatus.Desc
+    changeSearchParams(search);
+    if (JSON.stringify(search) === JSON.stringify(queryReq)) {
+      refresh();
     } else {
-      collectionFeatureListReq.weightSort = CollectionFeatureSortStatus.Default
+      setQueryReq(search);
     }
-    setCollectionFeatureListReq(collectionFeatureListReq);
-    setLoading(true);
-    try {
-      await fetchEpisodeFeatureList(collectionFeatureListReq);
-    } finally {
-      setLoading(false);
-    }
-  }
+  }, [changeSearchParams, queryReq, refresh]);
+
+  useEnterSearch(useCallback(() => handleSearch(collectionFeatureListReq), [collectionFeatureListReq, handleSearch]));
+
+  const handleWeightSort = useCallback((isSelected: boolean) => {
+    const weightSort = isSelected ? CollectionFeatureSortStatus.Desc : CollectionFeatureSortStatus.Default;
+    handleSearch({ ...queryReq, weightSort });
+  }, [handleSearch, queryReq]);
+
+  const handleSearchInput = useCallback((episodeSearch: string) => {
+    setCollectionFeatureListReq((prev) => ({ ...prev, episodeSearch }));
+  }, []);
+
+  const handleLanguageChange = useCallback((languageCode: Language | '') => {
+    setCollectionFeatureListReq((prev) => ({ ...prev, languageCode }));
+  }, []);
+
+  const handleClearLanguage = useCallback(() => {
+    setCollectionFeatureListReq((prev) => ({ ...prev, languageCode: '' }));
+  }, []);
+
+  const handleQuery = useCallback(() => handleSearch(collectionFeatureListReq), [collectionFeatureListReq, handleSearch]);
+
+  const handleCreateSuccess = useCallback(() => handleSearch({ ...collectionFeatureListReq, page: 1 }), [collectionFeatureListReq, handleSearch]);
+
+  const handleEditSuccess = useCallback(async () => {
+    handleSearch(collectionFeatureListReq);
+  }, [collectionFeatureListReq, handleSearch]);
+
+  const handleDeleteConfirm = useCallback((id: number) => fetchEpisodeDelete(id), [fetchEpisodeDelete]);
+
+  const handlePageChange = useCallback((page: number) => handleSearch({ ...queryReq, page }), [handleSearch, queryReq]);
+
+  const handleSizeChange = useCallback((size: number) => handleSearch({ ...queryReq, size }), [handleSearch, queryReq]);
 
   return (
     <div>
@@ -86,13 +94,13 @@ export default function EpisodeFeature() {
             placeholder="搜索ID/编号/剧名/译名"
             className="w-full sm:w-72"
             value={collectionFeatureListReq.episodeSearch}
-            onChange={(e) => setCollectionFeatureListReq({ ...collectionFeatureListReq, episodeSearch: e.target.value })}
+            onChange={(e) => handleSearchInput(e.target.value)}
           />
           <div className="relative">
             <LanguageSelect
               className="w-full sm:w-72"
               language={collectionFeatureListReq.languageCode as Language}
-              onChange={(value) => setCollectionFeatureListReq({ ...collectionFeatureListReq, languageCode: value })}
+              onChange={handleLanguageChange}
             />
             {collectionFeatureListReq.languageCode && (
               <Button
@@ -100,22 +108,22 @@ export default function EpisodeFeature() {
                 isIconOnly
                 size="sm"
                 className="absolute right-7 top-1/2 -translate-y-1/2 min-w-6 h-6"
-                onClick={() => setCollectionFeatureListReq({ ...collectionFeatureListReq, languageCode: '' })}
+                onClick={handleClearLanguage}
               >
                 <Xmark className="size-3" />
               </Button>
             )}
           </div>
         </div>
-        <Button variant="primary" size="sm" onClick={() => handleSearch(collectionFeatureListReq)}>查询</Button>
+        <Button variant="primary" size="sm" onClick={handleQuery}>查询</Button>
         <div className="flex-1"></div>
         <ToggleButton
           size="sm"
-          onChange={async (isSelected) => await handleWeightSort(isSelected)}>
+          onChange={handleWeightSort}>
           <BarsDescendingAlignLeftArrowDown />
           权重排名
         </ToggleButton>
-        <CreateModalButton onSuccess={() => handleSearch({ ...collectionFeatureListReq, page: 1 })} />
+        <CreateModalButton onSuccess={handleCreateSuccess} />
       </div>
       <div className="relative">
         {loading && (
@@ -196,8 +204,8 @@ export default function EpisodeFeature() {
                       </div>
                     </Table.Cell>
                     <Table.Cell>
-                      <EditModalButton item={item} onSuccess={() => handleSearch(collectionFeatureListReq)} />
-                      <DeleteButton id={item.id} onConfirm={(id) => fetchEpisodeDelete(id)} onSuccess={() => handleSearch(collectionFeatureListReq)} />
+                      <EditModalButton item={item} onSuccess={handleEditSuccess} />
+                      <DeleteButton id={item.id} onConfirm={handleDeleteConfirm} onSuccess={handleEditSuccess} />
                     </Table.Cell>
                   </Table.Row>
                 ))
@@ -208,12 +216,12 @@ export default function EpisodeFeature() {
       </Table>
       </div>
       <TablePagination
-        page={episodeFeatureListPage.page || 1}
-        size={episodeFeatureListPage.size || 10}
+        page={queryReq.page || 1}
+        size={queryReq.size || 7}
         total={episodeFeatureListPage.total || 0}
         sizeOptions={[7, 10, 20, 30]}
-        onPageChange={async (page) => await handleSearch({ ...collectionFeatureListReq, page })}
-        onSizeChange={async (size) => await handleSearch({ ...collectionFeatureListReq, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
 
     </div>

@@ -1,5 +1,5 @@
 import { Button, Input, Link, Spinner, Table } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Xmark } from "@gravity-ui/icons";
 import EditModalButton from "./edit-modal-button";
 import CreateModalButton from "./create-modal-button";
@@ -19,22 +19,21 @@ export default function EpisodeList() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { episodeListState, fetchEpisodeList } = useEpisodeState();
   const { fetchEpisodeDelete } = useDeleteEpisodeState();
   const { fetchEpisodeChangePublish } = useChangePublishState();
 
-  const [loading, setLoading] = useState(false);
-
-  const [collectionTableListReq, setCollectionTableListReq] = useState<CollectionTableListReq>({
+  const [collectionTableListReq, setCollectionTableListReq] = useState<CollectionTableListReq>(() => ({
     page: Number(searchParams.get('page')) || 1,
     size: Number(searchParams.get('size')) || 7,
     search: searchParams.get('search') || '',
     type: searchParams.get('type') || '',
     publishStatus: searchParams.get('publishStatus') || '',
     language: searchParams.get('language') as Language || '',
-  });
+  }));
+  const [queryReq, setQueryReq] = useState<CollectionTableListReq>(collectionTableListReq);
+  const { episodeListState, loading, refresh: refreshEpisodeList } = useEpisodeState(queryReq);
 
-  const changeSearchParams = (search: CollectionTableListReq) => {
+  const changeSearchParams = useCallback((search: CollectionTableListReq) => {
     setSearchParams({
       page: search.page.toString(),
       size: search.size.toString(),
@@ -43,31 +42,54 @@ export default function EpisodeList() {
       publishStatus: search.publishStatus.toString() || '',
       language: search.language || '',
     });
-  };
+  }, [setSearchParams]);
 
-  useEffect(() => {
-    setLoading(true);
-    fetchEpisodeList(collectionTableListReq).finally(() => setLoading(false));
-    changeSearchParams(collectionTableListReq);
+  const handleSearch = useCallback((search: CollectionTableListReq) => {
+    setCollectionTableListReq(search);
+    changeSearchParams(search);
+    if (JSON.stringify(search) === JSON.stringify(queryReq)) {
+      refreshEpisodeList();
+    } else {
+      setQueryReq(search);
+    }
+  }, [changeSearchParams, queryReq, refreshEpisodeList]);
+
+  const handlePublish = useCallback(async (req: CollectionPublishReq) => {
+    await fetchEpisodeChangePublish(req);
+    await refreshEpisodeList();
+  }, [fetchEpisodeChangePublish, refreshEpisodeList]);
+
+  useEnterSearch(useCallback(() => handleSearch({ ...collectionTableListReq, page: 1 }), [collectionTableListReq, handleSearch]));
+
+  const handleSearchInput = useCallback((search: string) => {
+    setCollectionTableListReq((prev) => ({ ...prev, search }));
   }, []);
 
-  const handleSearch = async (search: CollectionTableListReq) => {
-    setCollectionTableListReq(search);
-    setLoading(true);
-    try {
-      await fetchEpisodeList(search);
-      changeSearchParams(search);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleLanguageChange = useCallback((language: Language | '') => {
+    setCollectionTableListReq((prev) => ({ ...prev, language }));
+  }, []);
 
-  const handlePublish = async (req: CollectionPublishReq) => {
-    await fetchEpisodeChangePublish(req);
-    await fetchEpisodeList(collectionTableListReq);
-  };
+  const handleClearLanguage = useCallback(() => {
+    setCollectionTableListReq((prev) => ({ ...prev, language: '' }));
+  }, []);
 
-  useEnterSearch(() => handleSearch({ ...collectionTableListReq, page: 1 }));
+  const handleTypeChange = useCallback((type: CollectionType) => {
+    setCollectionTableListReq((prev) => ({ ...prev, type }));
+  }, []);
+
+  const handlePublishStatusChange = useCallback((publishStatus: PublishStatus) => {
+    setCollectionTableListReq((prev) => ({ ...prev, publishStatus }));
+  }, []);
+
+  const handleQuery = useCallback(() => handleSearch({ ...collectionTableListReq, page: 1 }), [collectionTableListReq, handleSearch]);
+  const handleRefresh = useCallback(async () => {
+    await refreshEpisodeList();
+  }, [refreshEpisodeList]);
+
+  const handleDeleteConfirm = useCallback((id: number) => fetchEpisodeDelete(id), [fetchEpisodeDelete]);
+  const handlePageChange = useCallback((page: number) => handleSearch({ ...queryReq, page }), [handleSearch, queryReq]);
+  const handleSizeChange = useCallback((size: number) => handleSearch({ ...queryReq, size }), [handleSearch, queryReq]);
+  const handleView = useCallback((id: number) => navigate(`/episode/video?collectionId=${id}`), [navigate]);
 
   return (
     <div>
@@ -82,13 +104,13 @@ export default function EpisodeList() {
             placeholder="搜索ID/编号/剧名/译名"
             className="w-full sm:w-72"
             value={collectionTableListReq.search}
-            onChange={(e) => setCollectionTableListReq({ ...collectionTableListReq, search: e.target.value })}
+            onChange={(e) => handleSearchInput(e.target.value)}
           />
           <div className="relative">
             <LanguageSelect
               className="w-full sm:w-72"
               language={collectionTableListReq.language as Language}
-              onChange={(value) => setCollectionTableListReq({ ...collectionTableListReq, language: value })}
+              onChange={handleLanguageChange}
             />
             {collectionTableListReq.language && (
               <Button
@@ -96,7 +118,7 @@ export default function EpisodeList() {
                 isIconOnly
                 size="sm"
                 className="absolute right-7 top-1/2 -translate-y-1/2 min-w-6 h-6"
-                onClick={() => setCollectionTableListReq({ ...collectionTableListReq, language: '' })}
+                onClick={handleClearLanguage}
               >
                 <Xmark className="size-3" />
               </Button>
@@ -105,17 +127,17 @@ export default function EpisodeList() {
           <CollectionTypeSelect
             className="w-full sm:w-72"
             collectionType={collectionTableListReq.type as CollectionType}
-            onChange={(value) => setCollectionTableListReq({ ...collectionTableListReq, type: value })}
+            onChange={handleTypeChange}
           />
           <PublishStatusSelect
             className="w-full sm:w-72"
             publishStatus={collectionTableListReq.publishStatus as PublishStatus}
-            onChange={(value) => setCollectionTableListReq({ ...collectionTableListReq, publishStatus: value })}
+            onChange={handlePublishStatusChange}
           />
         </div>
-        <Button variant="primary" size="sm" onClick={async () => await handleSearch({ ...collectionTableListReq, page: 1 })}>查询</Button>
+        <Button variant="primary" size="sm" onClick={handleQuery}>查询</Button>
         <div className="flex-1"></div>
-        <CreateModalButton onSuccess={() => fetchEpisodeList(collectionTableListReq)} />
+        <CreateModalButton onSuccess={handleRefresh} />
       </div>
       <div className="relative">
         {loading && (
@@ -213,10 +235,10 @@ export default function EpisodeList() {
                         </div>
                       </Table.Cell>
                       <Table.Cell>
-                        <Link className="no-underline hover:underline text-accent mr-2" onClick={() => navigate(`/episode/video?collectionId=${item.id}`)}>
+                        <Link className="no-underline hover:underline text-accent mr-2" onClick={() => handleView(item.id)}>
                           查看
                         </Link>
-                        <EditModalButton item={item} onSuccess={async () => await handleSearch(collectionTableListReq)} />
+                        <EditModalButton item={item} onSuccess={handleRefresh} />
                         {
                           item.publishStatus === PublishStatus.Published ? (
                             <Link className="no-underline hover:underline text-red-500 mr-2" onClick={() => handlePublish({ id: item.id, publishStatus: PublishStatus.Unpublished })}>
@@ -228,7 +250,7 @@ export default function EpisodeList() {
                             </Link>
                           )
                         }
-                        <DeleteButton id={item.id} onConfirm={(id) => fetchEpisodeDelete(id)} onSuccess={async () => await handleSearch(collectionTableListReq)} />
+                        <DeleteButton id={item.id} onConfirm={handleDeleteConfirm} onSuccess={handleRefresh} />
                       </Table.Cell>
                     </Table.Row>
                   ))
@@ -239,12 +261,12 @@ export default function EpisodeList() {
         </Table>
       </div>
       <TablePagination
-        page={episodeListState.page || 1}
-        size={episodeListState.size || 10}
+        page={queryReq.page || 1}
+        size={queryReq.size || 7}
         total={episodeListState.total || 0}
         sizeOptions={[7, 10, 20, 30]}
-        onPageChange={async (page) => await handleSearch({ ...collectionTableListReq, page })}
-        onSizeChange={async (size) => await handleSearch({ ...collectionTableListReq, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
     </div>
   )

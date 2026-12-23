@@ -1,25 +1,19 @@
 import type { VideoConfigUnlockReq, VideoListReq, VideoListResp } from "@lib/common/dto/video.schema";
 import http from "@lib/common/utils/http/manage";
 import { convertURLSearchParams } from "@lib/common/utils/param";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
+import { useQuery } from "@app/manage-web/utils/swr";
 
+const EMPTY: VideoListResp = {} as VideoListResp;
 
-export function useVideoState(): {
-  videoListPage: VideoListResp;
-  fetchVideoList: (req: VideoListReq) => Promise<VideoListResp>;
-} {
-  const [videoListPage, setVideoListPage] = useState<VideoListResp>({} as VideoListResp);
-
-  const fetchVideoList = useCallback(async (req: VideoListReq) => {
-    const urlSearchParams = convertURLSearchParams(req)
-    const resp = await http.get<VideoListResp>(`/api/collection_video/list?${urlSearchParams}`);
-    setVideoListPage(resp.data);
-    return resp.data;
-  }, []);
+export function useVideoState(req: VideoListReq | null) {
+  const key = req ? `/api/collection_video/list?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    videoListPage,
-    fetchVideoList,
+    videoListPage: data,
+    loading,
+    refresh,
   };
 }
 

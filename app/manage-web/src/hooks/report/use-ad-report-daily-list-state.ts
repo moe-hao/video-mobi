@@ -1,21 +1,16 @@
-import { useCallback, useState } from "react";
 import type { AdReportDailyListReq, AdReportDailyListResp } from "@lib/common/dto/ad-report-daily.schema";
 import { convertURLSearchParams } from "@lib/common/utils/param";
-import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useAdReportDailyListState(): {
-  adReportDailyListState: AdReportDailyListResp;
-  fetchAdReportDailyList: (req: AdReportDailyListReq) => Promise<AdReportDailyListResp>;
-} {
-  const [adReportDailyListState, setAdReportDailyListState] = useState<AdReportDailyListResp>({} as AdReportDailyListResp);
-  const fetchAdReportDailyList = useCallback(async (req: AdReportDailyListReq) => {
-    const resp = await http.get<AdReportDailyListResp>(`/api/report/daily_list?${convertURLSearchParams(req)}`);
-    setAdReportDailyListState(resp.data);
-    return resp.data;
-  }, []);
+const EMPTY: AdReportDailyListResp = {} as AdReportDailyListResp;
+
+export function useAdReportDailyListState(req: AdReportDailyListReq | null) {
+  const key = req ? `/api/report/daily_list?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    adReportDailyListState,
-    fetchAdReportDailyList,
-  }
+    adReportDailyListState: data,
+    loading,
+    refresh,
+  };
 }

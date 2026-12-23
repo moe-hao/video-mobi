@@ -1,58 +1,40 @@
-import { useCallback, useState } from "react";
 import type { ManageUserDetailResp, ManageUserWatchHistoryResp, ManageUserCoinHistoryResp, ManageUserHistoryReq } from "@lib/common/dto/user.schema";
 import { convertURLSearchParams } from "@lib/common/utils/param";
-import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useUserDetail(): {
-  userDetailState: ManageUserDetailResp;
-  fetchUserDetail: (userId: number) => Promise<ManageUserDetailResp>;
-} {
-  const [userDetailState, setUserDetailState] = useState<ManageUserDetailResp>({} as ManageUserDetailResp);
+const EMPTY_DETAIL: ManageUserDetailResp = {} as ManageUserDetailResp;
+const EMPTY_WATCH: ManageUserWatchHistoryResp = {} as ManageUserWatchHistoryResp;
+const EMPTY_COIN: ManageUserCoinHistoryResp = {} as ManageUserCoinHistoryResp;
 
-  const fetchUserDetail = useCallback(async (userId: number) => {
-    const resp = await http.get<ManageUserDetailResp>(`/api/user/detail?userId=${userId}`);
-    setUserDetailState(resp.data);
-    return resp.data;
-  }, []);
+export function useUserDetail(userId: number | null) {
+  const key = userId ? `/api/user/detail?userId=${userId}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY_DETAIL);
 
   return {
-    userDetailState,
-    fetchUserDetail,
+    userDetailState: data,
+    loading,
+    refresh,
   };
 }
 
-export function useUserWatchHistory(): {
-  watchHistoryState: ManageUserWatchHistoryResp;
-  fetchWatchHistory: (req: ManageUserHistoryReq) => Promise<ManageUserWatchHistoryResp>;
-} {
-  const [watchHistoryState, setWatchHistoryState] = useState<ManageUserWatchHistoryResp>({} as ManageUserWatchHistoryResp);
-
-  const fetchWatchHistory = useCallback(async (req: ManageUserHistoryReq) => {
-    const resp = await http.get<ManageUserWatchHistoryResp>(`/api/user/watch_history?${convertURLSearchParams(req)}`);
-    setWatchHistoryState(resp.data);
-    return resp.data;
-  }, []);
+export function useUserWatchHistory(req: ManageUserHistoryReq | null) {
+  const key = req ? `/api/user/watch_history?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY_WATCH);
 
   return {
-    watchHistoryState,
-    fetchWatchHistory,
+    watchHistoryState: data,
+    loading,
+    refresh,
   };
 }
 
-export function useUserCoinHistory(): {
-  coinHistoryState: ManageUserCoinHistoryResp;
-  fetchCoinHistory: (req: ManageUserHistoryReq) => Promise<ManageUserCoinHistoryResp>;
-} {
-  const [coinHistoryState, setCoinHistoryState] = useState<ManageUserCoinHistoryResp>({} as ManageUserCoinHistoryResp);
-
-  const fetchCoinHistory = useCallback(async (req: ManageUserHistoryReq) => {
-    const resp = await http.get<ManageUserCoinHistoryResp>(`/api/user/coin_history?${convertURLSearchParams(req)}`);
-    setCoinHistoryState(resp.data);
-    return resp.data;
-  }, []);
+export function useUserCoinHistory(req: ManageUserHistoryReq | null) {
+  const key = req ? `/api/user/coin_history?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY_COIN);
 
   return {
-    coinHistoryState,
-    fetchCoinHistory,
+    coinHistoryState: data,
+    loading,
+    refresh,
   };
 }

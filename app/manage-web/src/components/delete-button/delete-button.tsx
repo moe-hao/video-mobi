@@ -1,4 +1,5 @@
-import { Dropdown, Label, Link, type Key } from "@heroui/react";
+import { memo, useCallback } from "react";
+import { Dropdown, Label, type Key } from "@heroui/react";
 
 interface DeleteButtonProps {
   id: number;
@@ -6,19 +7,19 @@ interface DeleteButtonProps {
   onSuccess?: () => Promise<void>;
 }
 
-export default function DeleteButton({ id, onConfirm, onSuccess }: DeleteButtonProps) {
-  const handleAction = async (key: Key) => {
+function DeleteButton({ id, onConfirm, onSuccess }: DeleteButtonProps) {
+  const handleAction = useCallback(async (key: Key) => {
     if (key === "confirm") {
       await onConfirm(id);
       onSuccess?.();
     }
-  };
+  }, [id, onConfirm, onSuccess]);
 
   return (
     <Dropdown>
-      <Link className="no-underline hover:underline text-danger mr-2">删除</Link>
+      <Dropdown.Trigger className="bg-transparent px-0 h-auto min-h-0 text-danger hover:bg-transparent hover:underline mr-2">删除</Dropdown.Trigger>
       <Dropdown.Popover>
-        <Dropdown.Menu onAction={(key) => handleAction(key)}>
+        <Dropdown.Menu onAction={handleAction}>
           <Dropdown.Item variant="danger" id="confirm">
             <Label>确认删除</Label>
           </Dropdown.Item>
@@ -30,3 +31,5 @@ export default function DeleteButton({ id, onConfirm, onSuccess }: DeleteButtonP
     </Dropdown>
   );
 }
+
+export default memo(DeleteButton);

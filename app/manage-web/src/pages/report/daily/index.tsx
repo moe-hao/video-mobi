@@ -1,5 +1,5 @@
 import { Button, Input, Link, ListBox, Popover, Spinner, Table, Tooltip } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useAdReportDailyListState } from "@app/manage-web/hooks/report/use-ad-report-daily-list-state";
 import TablePagination from "@app/manage-web/components/pagination/pagination";
 import type { AdReportDailyListReq } from "@lib/common/dto/ad-report-daily.schema";
@@ -39,7 +39,6 @@ const ALL_COLUMNS = [
 const DEFAULT_VISIBLE_COLUMNS = ALL_COLUMNS.map(c => c.key);
 
 export default function AdReportDailyList() {
-  const { adReportDailyListState, fetchAdReportDailyList } = useAdReportDailyListState();
   const [searchParams, setSearchParams] = useSearchParams();
   const [visibleColumns, setVisibleColumns] = useState<Set<string>>(() => {
     const saved = localStorage.getItem('report-daily-visible-columns');
@@ -71,26 +70,22 @@ export default function AdReportDailyList() {
     sortDir: (searchParams.get('sortDir') as 'asc' | 'desc') || 'desc',
   };
 
-  const [loading, setLoading] = useState(false);
   const [adReportDailyReq, setAdReportDailyReq] = useState<AdReportDailyListReq>(initialParams);
+  const [queryReq, setQueryReq] = useState<AdReportDailyListReq>(initialParams);
+  const { adReportDailyListState, loading, refresh: refreshDailyList } = useAdReportDailyListState(queryReq);
   const [selectedDate, setSelectedDate] = useState<DateValue | null>(initialDate);
 
-  useEffect(() => {
-    setLoading(true);
-    fetchAdReportDailyList(initialParams).finally(() => setLoading(false));
-  }, []);
-
-  const handleDateChange = (date: DateValue | null) => {
+  const handleDateChange = useCallback((date: DateValue | null) => {
     setSelectedDate(date);
     if (date) {
       const formatted = `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`;
-      setAdReportDailyReq({ ...adReportDailyReq, date: formatted });
+      setAdReportDailyReq((prev) => ({ ...prev, date: formatted }));
     } else {
-      setAdReportDailyReq({ ...adReportDailyReq, date: '' });
+      setAdReportDailyReq((prev) => ({ ...prev, date: '' }));
     }
-  };
+  }, []);
 
-  const changeSearchParams = (req: AdReportDailyListReq) => {
+  const changeSearchParams = useCallback((req: AdReportDailyListReq) => {
     setSearchParams({
       page: req.page.toString(),
       size: req.size.toString(),
@@ -103,29 +98,30 @@ export default function AdReportDailyList() {
       sortField: req.sortField,
       sortDir: req.sortDir,
     });
-  }
+  }, [setSearchParams]);
 
-  const handleSearch = async (req: AdReportDailyListReq) => {
+  const handleSearch = useCallback((req: AdReportDailyListReq) => {
     changeSearchParams(req);
-    setLoading(true);
-    try {
-      await fetchAdReportDailyList(req);
-    } finally {
-      setLoading(false);
+    if (JSON.stringify(req) === JSON.stringify(queryReq)) {
+      refreshDailyList();
+    } else {
+      setQueryReq(req);
     }
-  }
+  }, [changeSearchParams, queryReq, refreshDailyList]);
 
-  useEnterSearch(() => handleSearch(adReportDailyReq));
+  useEnterSearch(useCallback(() => handleSearch(adReportDailyReq), [handleSearch, adReportDailyReq]));
 
   const isVisible = (key: string) => visibleColumns.has(key);
+  // HeroUI 要求至少有一列 isRowHeader，隐藏“日期”列后需动态落到第一个可见列上
+  const rowHeaderKey = ALL_COLUMNS.find((c) => visibleColumns.has(c.key))?.key;
 
-  const handleSort = (field: 'spend' | 'purchasesConversionValue') => {
+  const handleSort = useCallback((field: 'spend' | 'purchasesConversionValue') => {
     const isCurrentSort = adReportDailyReq.sortField === field;
     const nextDir = isCurrentSort && adReportDailyReq.sortDir === 'desc' ? 'asc' : 'desc';
     const req = { ...adReportDailyReq, sortField: field, sortDir: nextDir as 'asc' | 'desc' };
     setAdReportDailyReq(req);
     handleSearch(req);
-  };
+  }, [adReportDailyReq, handleSearch]);
 
   return (
     <div>
@@ -215,15 +211,15 @@ export default function AdReportDailyList() {
         <Table.ScrollContainer>
           <Table.Content aria-label="广告日报数据" className="w-max min-w-full">
             <Table.Header>
-              {isVisible('date') && <Table.Column className="whitespace-nowrap" isRowHeader>日期</Table.Column>}
-              {isVisible('platform') && <Table.Column className="whitespace-nowrap">平台</Table.Column>}
-              {isVisible('adAccount') && <Table.Column className="whitespace-nowrap">广告账户</Table.Column>}
-              {isVisible('campaign') && <Table.Column className="whitespace-nowrap">广告系列</Table.Column>}
-              {isVisible('adset') && <Table.Column className="whitespace-nowrap">广告组</Table.Column>}
-              {isVisible('ad') && <Table.Column className="whitespace-nowrap">广告</Table.Column>}
-              {isVisible('region') && <Table.Column className="whitespace-nowrap">地区</Table.Column>}
+              {isVisible('date') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'date'}>日期</Table.Column>}
+              {isVisible('platform') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'platform'}>平台</Table.Column>}
+              {isVisible('adAccount') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'adAccount'}>广告账户</Table.Column>}
+              {isVisible('campaign') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'campaign'}>广告系列</Table.Column>}
+              {isVisible('adset') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'adset'}>广告组</Table.Column>}
+              {isVisible('ad') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'ad'}>广告</Table.Column>}
+              {isVisible('region') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'region'}>地区</Table.Column>}
               {isVisible('spend') && (
-                <Table.Column className="whitespace-nowrap">
+                <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'spend'}>
                   <button className="flex items-center gap-1 cursor-pointer select-none hover:text-gray-900" onClick={() => handleSort('spend')}>
                      花费
                      {adReportDailyReq.sortField === 'spend' && adReportDailyReq.sortDir === 'desc' && <ArrowDown className="size-3" />}
@@ -232,7 +228,7 @@ export default function AdReportDailyList() {
                 </Table.Column>
               )}
               {isVisible('purchasesConversionValue') && (
-                <Table.Column className="whitespace-nowrap">
+                <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'purchasesConversionValue'}>
                   <button className="flex items-center gap-1 cursor-pointer select-none hover:text-gray-900" onClick={() => handleSort('purchasesConversionValue')}>
                      购物转化价值
                      {adReportDailyReq.sortField === 'purchasesConversionValue' && adReportDailyReq.sortDir === 'desc' && <ArrowDown className="size-3" />}
@@ -240,18 +236,18 @@ export default function AdReportDailyList() {
                    </button>
                 </Table.Column>
               )}
-              {isVisible('purchaseConversionCount') && <Table.Column className="whitespace-nowrap">转化数</Table.Column>}
-              {isVisible('purchaseRoas') && <Table.Column className="whitespace-nowrap">ROAS</Table.Column>}
-              {isVisible('impressions') && <Table.Column className="whitespace-nowrap">展示</Table.Column>}
-              {isVisible('cpm') && <Table.Column className="whitespace-nowrap">CPM</Table.Column>}
-              {isVisible('clicksNum') && <Table.Column className="whitespace-nowrap">链接点击量</Table.Column>}
-              {isVisible('cpc') && <Table.Column className="whitespace-nowrap">CPC</Table.Column>}
-              {isVisible('ctr') && <Table.Column className="whitespace-nowrap">CTR</Table.Column>}
-              {isVisible('videoP25') && <Table.Column className="whitespace-nowrap">视频25%</Table.Column>}
-              {isVisible('videoP50') && <Table.Column className="whitespace-nowrap">视频50%</Table.Column>}
-              {isVisible('videoP100') && <Table.Column className="whitespace-nowrap">视频100%</Table.Column>}
-              {isVisible('createTime') && <Table.Column className="whitespace-nowrap">创建时间</Table.Column>}
-              {isVisible('updateTime') && <Table.Column className="whitespace-nowrap">更新时间</Table.Column>}
+              {isVisible('purchaseConversionCount') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'purchaseConversionCount'}>转化数</Table.Column>}
+              {isVisible('purchaseRoas') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'purchaseRoas'}>ROAS</Table.Column>}
+              {isVisible('impressions') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'impressions'}>展示</Table.Column>}
+              {isVisible('cpm') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'cpm'}>CPM</Table.Column>}
+              {isVisible('clicksNum') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'clicksNum'}>链接点击量</Table.Column>}
+              {isVisible('cpc') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'cpc'}>CPC</Table.Column>}
+              {isVisible('ctr') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'ctr'}>CTR</Table.Column>}
+              {isVisible('videoP25') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'videoP25'}>视频25%</Table.Column>}
+              {isVisible('videoP50') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'videoP50'}>视频50%</Table.Column>}
+              {isVisible('videoP100') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'videoP100'}>视频100%</Table.Column>}
+              {isVisible('createTime') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'createTime'}>创建时间</Table.Column>}
+              {isVisible('updateTime') && <Table.Column className="whitespace-nowrap" isRowHeader={rowHeaderKey === 'updateTime'}>更新时间</Table.Column>}
             </Table.Header>
             <Table.Body>
               {(adReportDailyListState.list ?? []).map((item) => (
@@ -334,8 +330,8 @@ export default function AdReportDailyList() {
         size={adReportDailyListState.size || 10}
         total={adReportDailyListState.total || 0}
         sizeOptions={[20, 30, 50, 100]}
-        onPageChange={(page) => handleSearch({ ...adReportDailyReq, page })}
-        onSizeChange={(size) => handleSearch({ ...adReportDailyReq, size })}
+        onPageChange={(page) => handleSearch({ ...queryReq, page })}
+        onSizeChange={(size) => handleSearch({ ...queryReq, size })}
       />
     </div>
   )

@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { Select, ListBox } from "@heroui/react";
 import { CollectionLocal, CollectionLocalList, CollectionLocalName } from "@lib/common/consts/collection";
 
-export default function LocalTypeSelect({ className, local, onChange }: { className?: string; local: CollectionLocal; onChange: (value: CollectionLocal) => void }) {
+function LocalTypeSelect({ className, local, onChange }: { className?: string; local: CollectionLocal; onChange: (value: CollectionLocal) => void }) {
   return (
     <Select
       aria-label="选择类型"
@@ -27,3 +28,5 @@ export default function LocalTypeSelect({ className, local, onChange }: { classN
     </Select>
   )
 }
+
+export default memo(LocalTypeSelect);

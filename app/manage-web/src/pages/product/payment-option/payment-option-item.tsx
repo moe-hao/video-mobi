@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Button, Label, ListBox, Select } from "@heroui/react";
 import { Grip, Minus } from "@gravity-ui/icons";
 import { Reorder } from "framer-motion";
@@ -19,7 +20,7 @@ export function toContentItem(item: ReorderItem, index: number): PaymentOptionCo
   return { ...rest, sort: index };
 }
 
-export default function PaymentOptionItem({ item, index, onUpdate, onRemove }: {
+function PaymentOptionItem({ item, index, onUpdate, onRemove }: {
   item: ReorderItem;
   index: number;
   onUpdate: (index: number, field: keyof PaymentOptionContentItem, value: string) => void;
@@ -84,3 +85,5 @@ export default function PaymentOptionItem({ item, index, onUpdate, onRemove }: {
     </Reorder.Item>
   );
 }
+
+export default memo(PaymentOptionItem);

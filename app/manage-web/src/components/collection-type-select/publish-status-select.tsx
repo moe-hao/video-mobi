@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { Autocomplete, Label, Description, ListBox, EmptyState } from "@heroui/react";
 import { PublishStatus, PublishStatusList, PublishStatusName } from "@lib/common/consts/collection";
 
-export default function PublishStatusSelect({ className, publishStatus, onChange }: { className?: string; publishStatus: PublishStatus | ''; onChange: (value: PublishStatus) => void }) {
+function PublishStatusSelect({ className, publishStatus, onChange }: { className?: string; publishStatus: PublishStatus | ''; onChange: (value: PublishStatus) => void }) {
   return (
     <Autocomplete
       aria-label="选择上下架状态"
@@ -32,3 +33,5 @@ export default function PublishStatusSelect({ className, publishStatus, onChange
     </Autocomplete>
   )
 }
+
+export default memo(PublishStatusSelect);

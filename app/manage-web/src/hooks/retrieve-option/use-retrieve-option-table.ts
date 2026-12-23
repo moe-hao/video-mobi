@@ -1,23 +1,19 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { RetrieveOptionAddReq, RetrieveOptionEditReq, RetrieveOptionListReq, RetrieveOptionListResp } from "@lib/common/dto/retrieve-option.schema";
 import { convertURLSearchParams } from "@lib/common/utils/param";
 import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useRetrieveOptionTable(): {
-  retrieveOptionTableState: RetrieveOptionListResp;
-  fetchRetrieveOptionTable: (req: RetrieveOptionListReq) => Promise<RetrieveOptionListResp>;
-} {
-  const [retrieveOptionTableState, setRetrieveOptionTableState] = useState<RetrieveOptionListResp>({} as RetrieveOptionListResp);
+const EMPTY: RetrieveOptionListResp = {} as RetrieveOptionListResp;
 
-  const fetchRetrieveOptionTable = useCallback(async (req: RetrieveOptionListReq) => {
-    const resp = await http.get<RetrieveOptionListResp>(`/api/member_retrieve/list?${convertURLSearchParams(req)}`);
-    setRetrieveOptionTableState(resp.data);
-    return resp.data;
-  }, []);
+export function useRetrieveOptionTable(req: RetrieveOptionListReq | null) {
+  const key = req ? `/api/member_retrieve/list?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    retrieveOptionTableState,
-    fetchRetrieveOptionTable,
+    retrieveOptionTableState: data,
+    loading,
+    refresh,
   };
 }
 

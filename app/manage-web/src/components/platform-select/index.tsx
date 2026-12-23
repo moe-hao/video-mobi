@@ -1,12 +1,12 @@
 import { Autocomplete, Description, EmptyState, Label, ListBox, SearchField, useFilter } from "@heroui/react";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 export const PlatformName: Record<number, string> = {
   1: 'Facebook',
   2: 'TikTok',
 };
 
-export default function PlatformSelect({ className, value, onChange }: { className?: string, value: string, onChange: (platform: string) => void }) {
+function PlatformSelect({ className, value, onChange }: { className?: string, value: string, onChange: (platform: string) => void }) {
   const [searchValue, setSearchValue] = useState("");
   const { contains } = useFilter({ sensitivity: "base" });
 
@@ -52,3 +52,5 @@ export default function PlatformSelect({ className, value, onChange }: { classNa
     </Autocomplete>
   )
 }
+
+export default memo(PlatformSelect);

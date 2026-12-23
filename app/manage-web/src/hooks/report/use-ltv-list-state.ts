@@ -1,21 +1,16 @@
-import { useCallback, useState } from "react";
 import type { LtvReportListReq, LtvReportListResp } from "@lib/common/dto/ltv-report.schema";
 import { convertURLSearchParams } from "@lib/common/utils/param";
-import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useLtvListState(): {
-  ltvListState: LtvReportListResp;
-  fetchLtvList: (req: LtvReportListReq) => Promise<LtvReportListResp>;
-} {
-  const [ltvListState, setLtvListState] = useState<LtvReportListResp>({} as LtvReportListResp);
-  const fetchLtvList = useCallback(async (req: LtvReportListReq) => {
-    const resp = await http.get<LtvReportListResp>(`/api/report/ltv?${convertURLSearchParams(req)}`);
-    setLtvListState(resp.data);
-    return resp.data;
-  }, []);
+const EMPTY: LtvReportListResp = {} as LtvReportListResp;
+
+export function useLtvListState(req: LtvReportListReq | null) {
+  const key = req ? `/api/report/ltv?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    ltvListState,
-    fetchLtvList,
-  }
+    ltvListState: data,
+    loading,
+    refresh,
+  };
 }

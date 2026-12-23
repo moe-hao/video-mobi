@@ -41,7 +41,7 @@ export default function App() {
 
   return (
     <ToastProvider>
-      <div className="flex h-dvh gray-100">
+      <div className="flex h-dvh bg-gray-100">
         {isMobileMenuOpen && (
           <div
             className="fixed inset-0 z-40 bg-black/40 lg:hidden"
@@ -49,9 +49,9 @@ export default function App() {
           />
         )}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-60 max-w-[80vw] border-r border-gray-200 bg-white px-2 py-2 flex flex-col transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 lg:max-w-none ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}
+          className={`fixed inset-y-0 left-0 z-50 w-60 max-w-[80vw] border-r border-gray-200 bg-gray-50 text-gray-700 px-2 py-2 flex flex-col transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 lg:max-w-none ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}
         >
-          <div className="text-lg font-bold text-center h-14 flex items-center justify-center">
+          <div className="text-lg font-bold text-center h-14 flex items-center justify-center text-gray-900">
             🌟 Red BlinBlin 后台管理
           </div>
           <div className="flex-1 overflow-y-auto">
@@ -61,13 +61,13 @@ export default function App() {
             <Avatar>
               <Avatar.Fallback> {user?.username?.toUpperCase()?.charAt(0)}</Avatar.Fallback>
             </Avatar>
-            <div className="text-sm">
+            <div className="text-sm text-gray-700">
               <div className="font-medium">{user?.username}</div>
               {/* <div className="text-gray-500 text-xs">{user?.email}</div> */}
             </div>
-            <div className="text-sm text-gray-500 ml-auto">
+            <div className="text-sm text-gray-600 ml-auto">
               <Dropdown>
-                <Button isIconOnly variant="ghost" size="sm" aria-label="设置">
+                <Button isIconOnly variant="ghost" size="sm" aria-label="设置" className="text-gray-600 hover:bg-gray-200">
                   <Gear />
                 </Button>
                 <Dropdown.Popover>
@@ -85,7 +85,7 @@ export default function App() {
           </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center gap-2 border-b border-gray-200 px-2 h-12 shrink-0 lg:hidden">
+          <header className="flex items-center gap-2 border-b border-gray-200 bg-white px-2 h-12 shrink-0 lg:hidden">
             <Button isIconOnly variant="ghost" size="sm" aria-label="打开菜单" onClick={() => setIsMobileMenuOpen(true)}>
               <Bars />
             </Button>

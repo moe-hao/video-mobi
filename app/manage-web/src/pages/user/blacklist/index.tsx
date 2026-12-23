@@ -1,31 +1,37 @@
 import TablePagination from "@app/manage-web/components/pagination/pagination";
-import { useUserListState, useUpdateUserStatus } from "@app/manage-web/hooks/user";
+import { useUserListState, useUpdateUserStatus, type UserListParams } from "@app/manage-web/hooks/user";
 import { Button, Dropdown, Input, Label, Link, Table } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 import { UserStatus } from "@lib/common/consts/user";
 import { useToast } from "@app/manage-web/contexts/toast-context";
 
 export default function UserBlacklist() {
-  const { userListState, fetchUserList } = useUserListState();
   const { fetchUpdateUserStatus } = useUpdateUserStatus();
   const toast = useToast();
   const [search, setSearch] = useState('');
+  const [params, setParams] = useState<UserListParams>({ page: 1, size: 20, search: '', userStatus: UserStatus.Blacklisted });
+  const { userListState, refresh } = useUserListState(params);
 
-  useEffect(() => {
-    fetchUserList(1, 20, search, UserStatus.Blacklisted);
-  }, [fetchUserList]);
+  const handleSearch = useCallback((page = 1, size = params.size) => {
+    const next: UserListParams = { page, size, search, userStatus: UserStatus.Blacklisted };
+    if (next.page === params.page && next.size === params.size && next.search === params.search) {
+      refresh();
+    } else {
+      setParams(next);
+    }
+  }, [params, refresh, search]);
 
-  useEnterSearch(() => fetchUserList(1, 20, search, UserStatus.Blacklisted));
+  useEnterSearch(useCallback(() => handleSearch(1), [handleSearch]));
 
-  const handleRemoveBlacklist = async (userId: number) => {
+  const handleRemoveBlacklist = useCallback(async (userId: number) => {
     try {
       await fetchUpdateUserStatus({ userId, userStatus: UserStatus.Normal });
       toast.add({
         title: "已解除黑名单",
         variant: "success",
       });
-      await fetchUserList(userListState.page || 1, userListState.size || 20, search, UserStatus.Blacklisted);
+      await refresh();
     } catch (e) {
       toast.add({
         title: "操作失败",
@@ -33,7 +39,9 @@ export default function UserBlacklist() {
         variant: "danger",
       });
     }
-  };
+  }, [fetchUpdateUserStatus, toast, refresh]);
+
+  const handlePageChange = useCallback((page: number) => handleSearch(page, params.size), [handleSearch, params.size]);
 
   return (
     <div>
@@ -44,7 +52,7 @@ export default function UserBlacklist() {
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Input value={search} onChange={(e) => setSearch(e.target.value)} variant="secondary" placeholder="搜索ID/用户名/邮箱" className="w-full sm:w-72" />
         </div>
-        <Button variant="primary" size="sm" onClick={() => fetchUserList(1, 20, search, UserStatus.Blacklisted)}>查询</Button>
+        <Button variant="primary" size="sm" onClick={() => handleSearch(1)}>查询</Button>
         <div className="flex-1"></div>
       </div>
       <Table>
@@ -108,10 +116,10 @@ export default function UserBlacklist() {
         </Table.ScrollContainer>
       </Table>
       <TablePagination
-        page={userListState.page || 1}
-        size={userListState.size || 10}
+        page={params.page}
+        size={params.size}
         total={userListState.total || 0}
-        onPageChange={(page) => fetchUserList(page, userListState.size, search, UserStatus.Blacklisted)}
+        onPageChange={handlePageChange}
       />
     </div>
   );

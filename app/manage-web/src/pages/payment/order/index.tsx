@@ -1,5 +1,5 @@
 import { Button, Input, Spinner } from "@heroui/react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useOrderListState } from "@app/manage-web/hooks/payment/use-order-list-state";
 import TablePagination from "@app/manage-web/components/pagination/pagination";
 import type { OrderListReq } from "@lib/common/dto/order.schema";
@@ -43,10 +43,9 @@ const ALL_COLUMNS = [
 const STORAGE_KEY = 'order-list-visible-columns';
 
 export default function OrderList() {
-  const { orderListState, fetchOrderList } = useOrderListState();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const initialParams = {
+  const initialParams = useMemo<OrderListReq>(() => ({
     page: Number(searchParams.get('page')) || 1,
     size: Number(searchParams.get('size')) || 20,
     search: searchParams.get('search') || '',
@@ -60,7 +59,7 @@ export default function OrderList() {
     collectionBizId: searchParams.get('collectionBizId') || '',
     channel: searchParams.get('channel') || '',
     subscriptionPeriod: searchParams.get('subscriptionPeriod') || '',
-  };
+  }), []);
 
   const initDateRange: DateRangeValue | null = useMemo(() =>
     initialParams.startDate && initialParams.endDate
@@ -73,18 +72,15 @@ export default function OrderList() {
     : [];
 
   const [orderListReq, setOrderListReq] = useState<OrderListReq>(initialParams);
+  const [queryReq, setQueryReq] = useState<OrderListReq>(initialParams);
+  // 查询条件变化时由 SWR 自动请求，初始参数即缓存的 key
+  const { orderListState, loading, refresh: refreshOrderList } = useOrderListState(queryReq);
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>(initProductIds);
   const [dateRange, setDateRange] = useState<DateRangeValue | null>(initDateRange);
-  const [loading, setLoading] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(searchParams.get('advanced') === 'true');
   const [visibleColumns, setVisibleColumns] = useState<Set<string>>(new Set(ALL_COLUMNS.map((c) => c.key)));
 
-  useEffect(() => {
-    setLoading(true);
-    fetchOrderList(initialParams).finally(() => setLoading(false));
-  }, []);
-
-  const changeSearchParams = (req: OrderListReq, advanced?: boolean) => {
+  const changeSearchParams = useCallback((req: OrderListReq, advanced?: boolean) => {
     setSearchParams({
       page: req.page.toString(),
       size: req.size.toString(),
@@ -100,9 +96,9 @@ export default function OrderList() {
       advanced: (advanced ?? showAdvanced).toString(),
       ...(req.startDate ? { startDate: req.startDate, endDate: req.endDate } : { startDate: "", endDate: "" }),
     });
-  }
+  }, [setSearchParams, showAdvanced]);
 
-  const handleSearch = async (req: OrderListReq) => {
+  const handleSearch = useCallback((req: OrderListReq) => {
     const finalReq = {
       ...req,
       ...(dateRange
@@ -110,15 +106,17 @@ export default function OrderList() {
         : { startDate: "", endDate: "" }),
     };
     changeSearchParams(finalReq);
-    setLoading(true);
-    try {
-      await fetchOrderList(finalReq);
-    } finally {
-      setLoading(false);
+    if (JSON.stringify(finalReq) === JSON.stringify(queryReq)) {
+      refreshOrderList();
+    } else {
+      setQueryReq(finalReq);
     }
-  }
+  }, [changeSearchParams, dateRange, queryReq, refreshOrderList]);
 
-  useEnterSearch(() => handleSearch(orderListReq));
+  useEnterSearch(useCallback(() => handleSearch(orderListReq), [handleSearch, orderListReq]));
+
+  const handlePageChange = useCallback((page: number) => handleSearch({ ...orderListReq, page }), [handleSearch, orderListReq]);
+  const handleSizeChange = useCallback((size: number) => handleSearch({ ...orderListReq, size }), [handleSearch, orderListReq]);
 
   return (
     <div>
@@ -128,7 +126,7 @@ export default function OrderList() {
       <div className="mb-4 space-y-3" data-enter-search>
         <div className="flex items-center gap-2 flex-wrap">
           <Input aria-label="搜索" variant="secondary" placeholder="搜索订单ID/编号" className="w-full sm:w-72" value={orderListReq.search} onChange={(e) => setOrderListReq({ ...orderListReq, search: e.target.value })} />
-          <OrderTypeSelect className="w-full sm:w-72" value={initialParams.orderType as SkuType | ''} onChange={(val) => setOrderListReq({ ...orderListReq, orderType: val })} />
+          <OrderTypeSelect className="w-full sm:w-72" value={orderListReq.orderType as SkuType | ''} onChange={(val) => setOrderListReq({ ...orderListReq, orderType: val })} />
           <OrderStatusSelect className="w-full sm:w-72" value={orderListReq.status ? Number(orderListReq.status) as OrderStatus : ''} onChange={(status) => setOrderListReq({ ...orderListReq, status: status as string })} />
           <DateRange className="w-full sm:w-72" defaultValue={initDateRange} onChange={setDateRange} />
           <Button variant="primary" size="sm" onClick={() => handleSearch(orderListReq)}>查询</Button>
@@ -160,8 +158,8 @@ export default function OrderList() {
         size={orderListState.size || 10}
         total={orderListState.total || 0}
         sizeOptions={[20, 30, 50, 100]}
-        onPageChange={(page) => handleSearch({ ...orderListReq, page })}
-        onSizeChange={(size) => handleSearch({ ...orderListReq, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
     </div>
   )

@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { SubscriptionStatus } from "@lib/common/consts/subscription";
 
 
-export default function SubscriptionStatusPoint({ status, name }: { status: SubscriptionStatus, name: string }) {
+function SubscriptionStatusPoint({ status, name }: { status: SubscriptionStatus, name: string }) {
   switch (status) {
     case SubscriptionStatus.InActive:
       return (
@@ -34,3 +35,5 @@ export default function SubscriptionStatusPoint({ status, name }: { status: Subs
       );
   }
 }
+
+export default memo(SubscriptionStatusPoint);

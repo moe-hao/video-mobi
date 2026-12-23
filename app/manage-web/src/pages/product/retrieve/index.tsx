@@ -1,6 +1,6 @@
 import { Button, Input, Table } from "@heroui/react";
 import { useRetrieveOptionTable, useDeleteRetrieveOption } from "@app/manage-web/hooks/retrieve-option";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import EditModalButton from "./edit-modal-button";
 import DeleteButton from "@app/manage-web/components/delete-button";
 import TablePagination from "@app/manage-web/components/pagination/pagination";
@@ -11,35 +11,41 @@ import { useEnterSearch } from "@app/manage-web/utils/enter-search";
 
 export default function RetrieveOptionList() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { retrieveOptionTableState, fetchRetrieveOptionTable } = useRetrieveOptionTable();
   const { fetchDeleteRetrieveOption } = useDeleteRetrieveOption();
 
-  const [req, setReq] = useState<RetrieveOptionListReq>({
+  const [req, setReq] = useState<RetrieveOptionListReq>(() => ({
     page: Number(searchParams.get('page')) || 1,
     size: Number(searchParams.get('size')) || 20,
     search: searchParams.get('search') || '',
-  });
+  }));
+  const [queryReq, setQueryReq] = useState<RetrieveOptionListReq>(req);
+  const { retrieveOptionTableState, refresh } = useRetrieveOptionTable(queryReq);
 
-  const changeSearchParams = (r: RetrieveOptionListReq) => {
+  const changeSearchParams = useCallback((r: RetrieveOptionListReq) => {
     setSearchParams({
       page: r.page.toString(),
       size: r.size.toString(),
       search: r.search,
     });
-  };
+  }, [setSearchParams]);
 
-  const handleSearch = async (r: RetrieveOptionListReq) => {
+  const handleSearch = useCallback((r: RetrieveOptionListReq) => {
     setReq(r);
     changeSearchParams(r);
-    await fetchRetrieveOptionTable(r);
-  };
+    if (JSON.stringify(r) === JSON.stringify(queryReq)) {
+      refresh();
+    } else {
+      setQueryReq(r);
+    }
+  }, [changeSearchParams, queryReq, refresh]);
 
-  useEffect(() => {
-    fetchRetrieveOptionTable(req);
-    changeSearchParams(req);
-  }, []);
+  useEnterSearch(useCallback(() => handleSearch(req), [handleSearch, req]));
 
-  useEnterSearch(() => handleSearch(req));
+  const handleSuccess = useCallback(async () => {
+    handleSearch(req);
+  }, [handleSearch, req]);
+  const handlePageChange = useCallback((page: number) => handleSearch({ ...queryReq, page }), [handleSearch, queryReq]);
+  const handleSizeChange = useCallback((size: number) => handleSearch({ ...queryReq, size }), [handleSearch, queryReq]);
 
   return (
     <div>
@@ -59,7 +65,7 @@ export default function RetrieveOptionList() {
         </div>
         <Button variant="primary" size="sm" onClick={() => handleSearch(req)}>查询</Button>
         <div className="flex-1"></div>
-        <CreateModalButton onSuccess={() => handleSearch(req)} />
+        <CreateModalButton onSuccess={handleSuccess} />
       </div>
       <Table>
         <Table.ScrollContainer>
@@ -85,8 +91,8 @@ export default function RetrieveOptionList() {
                   <Table.Cell className="whitespace-nowrap">{item.createTime}</Table.Cell>
                   <Table.Cell className="whitespace-nowrap">{item.updateTime}</Table.Cell>
                   <Table.Cell>
-                    <EditModalButton item={item} onSuccess={() => handleSearch(req)} />
-                    <DeleteButton id={item.id} onConfirm={fetchDeleteRetrieveOption} onSuccess={() => handleSearch(req)} />
+                    <EditModalButton item={item} onSuccess={handleSuccess} />
+                    <DeleteButton id={item.id} onConfirm={fetchDeleteRetrieveOption} onSuccess={handleSuccess} />
                   </Table.Cell>
                 </Table.Row>
               ))}
@@ -95,12 +101,12 @@ export default function RetrieveOptionList() {
         </Table.ScrollContainer>
       </Table>
       <TablePagination
-        page={req.page || 1}
-        size={req.size || 20}
+        page={queryReq.page || 1}
+        size={queryReq.size || 20}
         total={retrieveOptionTableState.total || 0}
         sizeOptions={[20, 50, 100]}
-        onPageChange={(page) => handleSearch({ ...req, page })}
-        onSizeChange={(size) => handleSearch({ ...req, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
     </div>
   )

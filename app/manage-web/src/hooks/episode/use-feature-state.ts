@@ -1,24 +1,19 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { convertURLSearchParams } from "@lib/common/utils/param";
 import type { CollectionFeatureAddReq, CollectionFeatureEditReq, CollectionFeatureListReq, CollectionFeatureListResp } from "@lib/common/dto/collection-feature.schema";
 import http from "@lib/common/utils/http/manage";
+import { useQuery } from "@app/manage-web/utils/swr";
 
-export function useFeatureState(): {
-  episodeFeatureListPage: CollectionFeatureListResp;
-  fetchEpisodeFeatureList: (req: CollectionFeatureListReq) => Promise<CollectionFeatureListResp>;
-} {
-  const [episodeFeatureListPage, setEpisodeFeatureListPage] = useState<CollectionFeatureListResp>({} as CollectionFeatureListResp);
+const EMPTY: CollectionFeatureListResp = {} as CollectionFeatureListResp;
 
-  const fetchEpisodeFeatureList = useCallback(async (req: CollectionFeatureListReq) => {
-    const urlSearchParams = convertURLSearchParams(req);
-    const resp = await http.get<CollectionFeatureListResp>(`/api/collection_feature/list?${urlSearchParams}`);
-    setEpisodeFeatureListPage(resp.data);
-    return resp.data;
-  }, []);
+export function useFeatureState(req: CollectionFeatureListReq | null) {
+  const key = req ? `/api/collection_feature/list?${convertURLSearchParams(req)}` : null;
+  const { data, loading, refresh } = useQuery(key, EMPTY);
 
   return {
-    episodeFeatureListPage,
-    fetchEpisodeFeatureList,
+    episodeFeatureListPage: data,
+    loading,
+    refresh,
   };
 }
 

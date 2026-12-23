@@ -1,4 +1,4 @@
-import { Button, Input, Label, Link, Modal, Switch } from "@heroui/react";
+import { Button, Input, Label, Modal, Switch } from "@heroui/react";
 import { useEffect, useState } from "react";
 import LanguageSelect from "@app/manage-web/components/language-select";
 import type { ProductEditReq, ProductListRespItem } from "@lib/common/dto/product.schema";
@@ -33,7 +33,7 @@ export default function EditModalButton({ product, onSuccess }: { product: Produ
 
   return (
     <Modal isOpen={isOpen} onOpenChange={(open) => setIsOpen(open)}>
-      <Link className="no-underline hover:underline text-accent mr-2" onClick={() => setIsOpen(true)}>编辑</Link>
+      <Button variant="ghost" size="sm" className="h-auto min-h-0 px-0 mr-2 text-sm font-normal text-accent hover:bg-transparent hover:underline">编辑</Button>
       <Modal.Backdrop isDismissable={false}>
         <Modal.Container size="lg">
           <Modal.Dialog aria-label="编辑剧集" className="gray-100 sm:min-w-[600px]">

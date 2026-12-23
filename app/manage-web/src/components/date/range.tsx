@@ -1,9 +1,9 @@
 import { CloseButton, DateField, DateRangePicker, RangeCalendar, type DateValue, type RangeValue } from "@heroui/react";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 const DefaultTimeZone = "Asia/Shanghai";
 
-export default function DateRange({ onChange }: { onChange: (startTime: string, endTime: string) => void }) {
+function DateRange({ onChange }: { onChange: (startTime: string, endTime: string) => void }) {
   const [value, setValue] = useState<RangeValue<DateValue> | null>(null);
 
   function handleOnChange(value: RangeValue<DateValue> | null) {
@@ -62,3 +62,5 @@ export default function DateRange({ onChange }: { onChange: (startTime: string, 
     </DateRangePicker>
   )
 }
+
+export default memo(DateRange);

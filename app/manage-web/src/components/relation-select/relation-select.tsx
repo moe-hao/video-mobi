@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { Select, ListBox } from "@heroui/react";
 import { RelationTypeName, RelationTypeList } from "@lib/common/consts/relation";
 import type { RelationType as RelationTypeValue } from "@lib/common/consts/relation";
 
-export default function RelationSelect({ className, value, onChange }: { className?: string; value: RelationTypeValue | ""; onChange: (value: RelationTypeValue | "") => void }) {
+function RelationSelect({ className, value, onChange }: { className?: string; value: RelationTypeValue | ""; onChange: (value: RelationTypeValue | "") => void }) {
   return (
     <Select
       aria-label="选择关联关系"
@@ -28,3 +29,5 @@ export default function RelationSelect({ className, value, onChange }: { classNa
     </Select>
   )
 }
+
+export default memo(RelationSelect);

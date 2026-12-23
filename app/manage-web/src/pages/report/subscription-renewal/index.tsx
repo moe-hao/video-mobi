@@ -1,5 +1,5 @@
 import { Button, Spinner, Table } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useSubscriptionRenewalListState } from "@app/manage-web/hooks/report/use-subscription-renewal-list-state";
 import TablePagination from "@app/manage-web/components/pagination/pagination";
 import type { SubscriptionRenewalReportListReq } from "@lib/common/dto/subscription-renewal-report.schema";
@@ -19,8 +19,6 @@ const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart
 const todayCalendarDate = new CalendarDate(today.getFullYear(), today.getMonth() + 1, today.getDate());
 
 export default function SubscriptionRenewal() {
-  const { subscriptionRenewalListState, fetchSubscriptionRenewalList } = useSubscriptionRenewalListState();
-  const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState<DateValue | null>(todayCalendarDate);
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [req, setReq] = useState<SubscriptionRenewalReportListReq>({
@@ -32,33 +30,37 @@ export default function SubscriptionRenewal() {
     paymentType: '',
     periodType: SkuPeriodTypeEnum.Week,
   });
+  const [queryReq, setQueryReq] = useState<SubscriptionRenewalReportListReq>(req);
+  const { subscriptionRenewalListState, loading, refresh } = useSubscriptionRenewalListState(queryReq);
 
-  useEffect(() => {
-    setLoading(true);
-    fetchSubscriptionRenewalList(req).finally(() => setLoading(false));
-  }, []);
-
-  const handleDateChange = (date: DateValue | null) => {
+  const handleDateChange = useCallback((date: DateValue | null) => {
     setSelectedDate(date);
     if (date) {
       const formatted = `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`;
-      setReq({ ...req, date: formatted });
+      setReq((prev) => ({ ...prev, date: formatted }));
     } else {
-      setReq({ ...req, date: '' });
+      setReq((prev) => ({ ...prev, date: '' }));
     }
-  };
+  }, []);
 
-  const handleSearch = async (params: SubscriptionRenewalReportListReq) => {
+  const handleSearch = useCallback((params: SubscriptionRenewalReportListReq) => {
     setReq(params);
-    setLoading(true);
-    try {
-      await fetchSubscriptionRenewalList(params);
-    } finally {
-      setLoading(false);
+    if (JSON.stringify(params) === JSON.stringify(queryReq)) {
+      refresh();
+    } else {
+      setQueryReq(params);
     }
-  };
+  }, [queryReq, refresh]);
 
-  useEnterSearch(() => handleSearch({ ...req, page: 1 }));
+  useEnterSearch(useCallback(() => handleSearch({ ...req, page: 1 }), [handleSearch, req]));
+
+  const handleProductIdsChange = useCallback((productIds: number[]) => {
+    setSelectedProductIds(productIds);
+    setReq((prev) => ({ ...prev, productIds: productIds.join(',') }));
+  }, []);
+
+  const handlePageChange = useCallback((page: number) => handleSearch({ ...queryReq, page }), [handleSearch, queryReq]);
+  const handleSizeChange = useCallback((size: number) => handleSearch({ ...queryReq, size }), [handleSearch, queryReq]);
 
   return (
     <div>
@@ -77,10 +79,7 @@ export default function SubscriptionRenewal() {
           <ProductMultipleSelect
             className="w-full sm:w-72"
             value={selectedProductIds}
-            onChange={(productIds) => {
-              setSelectedProductIds(productIds);
-              setReq({ ...req, productIds: productIds.join(',') });
-            }}
+            onChange={handleProductIdsChange}
           />
           <SubscriptionChannelSelect
             className="w-full sm:w-72"
@@ -125,12 +124,12 @@ export default function SubscriptionRenewal() {
         </Table>
       </div>
       <TablePagination
-        page={req.page || 1}
-        size={req.size || 20}
+        page={queryReq.page || 1}
+        size={queryReq.size || 20}
         total={subscriptionRenewalListState.total || 0}
         sizeOptions={[20, 50, 100]}
-        onPageChange={(page) => handleSearch({ ...req, page })}
-        onSizeChange={(size) => handleSearch({ ...req, size })}
+        onPageChange={handlePageChange}
+        onSizeChange={handleSizeChange}
       />
     </div>
   );
