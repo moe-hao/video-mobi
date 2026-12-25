@@ -76,9 +76,6 @@ export default function LtvReport() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
-        <div className="text-lg font-semibold text-gray-700">LTV 报表</div>
-      </div>
       <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4" data-enter-search>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <DateRange

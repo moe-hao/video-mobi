@@ -14,9 +14,6 @@ export default function SettingInfo() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
-        <div className="text-lg font-bold">个人设置</div>
-      </div>
       <Form className="flex w-full max-w-96 flex-col gap-4">
         <TextField name="username" type="text">
           <Label>用户名</Label>

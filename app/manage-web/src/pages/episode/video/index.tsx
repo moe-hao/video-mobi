@@ -69,9 +69,6 @@ export default function EpisodeVideo() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
-        <div className="text-lg font-bold">剧集详情: [ {videoListPage.collectionBizId || ''} ] {videoListPage.collectionName || ''}</div>
-      </div>
       <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4">
         <ConfigUnlockButton collectionId={collectionId} />
         <UploadButton

@@ -120,9 +120,6 @@ export default function OrderList() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
-        <div className="text-lg font-semibold text-gray-700">订单管理</div>
-      </div>
       <div className="mb-4 space-y-3" data-enter-search>
         <div className="flex items-center gap-2 flex-wrap">
           <Input aria-label="搜索" variant="secondary" placeholder="搜索订单ID/编号" className="w-full sm:w-72" value={orderListReq.search} onChange={(e) => setOrderListReq({ ...orderListReq, search: e.target.value })} />

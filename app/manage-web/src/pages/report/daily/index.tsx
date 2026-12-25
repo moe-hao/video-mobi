@@ -125,9 +125,6 @@ export default function AdReportDailyList() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
-        <div className="text-lg font-semibold text-gray-700">运营日报表</div>
-      </div>
       <div className="flex flex-wrap gap-x-6 gap-y-1 mb-4 text-sm">
         <div>总花费: <span className="font-semibold">${Number(adReportDailyListState?.sumSpend ?? 0).toFixed(2)}</span></div>
         <div>总购物转化价值: <span className="font-semibold">${Number(adReportDailyListState?.sumPurchasesConversionValue ?? 0).toFixed(2)}</span></div>

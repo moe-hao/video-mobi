@@ -70,10 +70,7 @@ export default function Dispute() {
 
   return (
     <div>
-      {/* Header + Search */}
-      <div className="flex items-center justify-between mb-5">
-        <div className="text-lg font-semibold text-gray-700">Dispute Order</div>
-      </div>
+      {/* Search */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-6">
         <Input
           aria-label="order"

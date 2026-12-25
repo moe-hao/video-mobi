@@ -140,9 +140,6 @@ function DailyGroupPanel({ platform }: { platform: number }) {
 export default function DailyGroup() {
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
-        <div className="text-lg font-semibold text-gray-700">日报分组</div>
-      </div>
       <Tabs defaultSelectedKey="tiktok">
         <Tabs.ListContainer>
           <Tabs.List aria-label="平台">
